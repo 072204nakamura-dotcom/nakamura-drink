@@ -66,7 +66,7 @@ nav button.on .i{transform:scale(1.08)}
 .chk.on{background:var(--green)}
 .chk.busy{opacity:.45}
 .body{flex:1;min-width:0}
-.nm{font-size:17px;font-weight:700;line-height:1.45;word-break:break-word}
+.nm{font-size:18px;font-weight:700;line-height:1.45;word-break:break-word}
 .nm .yr{font-size:14px;font-weight:500;color:var(--sub);margin-left:4px}
 .meta{font-size:14px;color:var(--sub);line-height:1.6;margin-top:1px}
 .price{font-size:15px;font-weight:700;margin-top:2px}
@@ -977,15 +977,15 @@ h2 span{font-size:12px;font-weight:400;margin-left:3mm;color:#333}
 .lead{font-size:13px;line-height:1.7;border:.6pt solid #000;padding:2mm 3mm;margin:2mm 0 3mm}
 .it{padding:1.6mm 0;border-bottom:.4pt dotted #777;break-inside:avoid}
 .top{display:flex;align-items:baseline;gap:4mm}
-.nm{flex:1;font-size:17px;font-weight:700;line-height:1.4}
+.nm{flex:1;font-size:18px;font-weight:700;line-height:1.4}
 .nm small{font-size:13px;font-weight:500;margin-left:2mm}
-.pr{white-space:nowrap;font-size:16px;font-weight:700;text-align:right}
+.pr{white-space:nowrap;font-size:19px;font-weight:700;text-align:right}
 .pr span{margin-left:3mm}
-.pr em{font-style:normal;font-size:11px;font-weight:500;margin-right:1mm}
-.sub{font-size:13px;color:#222;line-height:1.6}
+.pr em{font-style:normal;font-size:12px;font-weight:500;margin-right:1mm}
+.sub{font-size:14px;color:#222;line-height:1.6}
 .desc{font-size:14px;color:#000;line-height:1.7;margin-top:.5mm}
-table.cost{width:100%;border-collapse:collapse;font-size:12px}
-table.cost th,table.cost td{border:.4pt solid #555;padding:1.2mm 1.4mm;text-align:right;white-space:nowrap}
+table.cost{width:100%;border-collapse:collapse;font-size:14px}
+table.cost th,table.cost td{border:.4pt solid #555;padding:1.3mm 1.5mm;text-align:right;white-space:nowrap}
 table.cost th{font-weight:700;text-align:center;background:none}
 table.cost td.l,table.cost th.l{text-align:left;white-space:normal}
 table.cost td.c{text-align:center}
@@ -1012,13 +1012,20 @@ table.cost td:nth-child(7){font-weight:700}
       var cur=document.createElement('table');cur.className='cost';cur.innerHTML=head+'<tbody></tbody>';p.querySelector('.inner').appendChild(cur);
       rows.forEach(function(r){cur.tBodies[0].appendChild(r);if(!fits(p)){cur.tBodies[0].removeChild(r);p=page();cur=document.createElement('table');cur.className='cost';cur.innerHTML=head+'<tbody></tbody>';p.querySelector('.inner').appendChild(cur);cur.tBodies[0].appendChild(r);}});
     }
+    var lastHead=null;
     nodes.forEach(function(n,k){
       var inner=p.querySelector('.inner');inner.appendChild(n);
       if(!fits(p)){inner.removeChild(n);
         var last=inner.lastElementChild;
         p=page();
         if(last&&last.tagName==='H2'){p.querySelector('.inner').appendChild(last);} // 見出しだけ取り残さない
+        else if(n.tagName!=='H2'&&lastHead){ // ページの途中から続くときは見出しを付け直す
+          var c=lastHead.cloneNode(true),s=c.querySelector('span');
+          if(s)s.textContent='（つづき）';else c.insertAdjacentHTML('beforeend','<span>（つづき）</span>');
+          p.querySelector('.inner').appendChild(c);
+        }
         p.querySelector('.inner').appendChild(n);}
+      if(n.tagName==='H2')lastHead=n;
     });
     var ps=document.querySelectorAll('.page');
     for(var i=0;i<ps.length;i++)ps[i].querySelector('.no').textContent=(i+1)+' / '+ps.length;
