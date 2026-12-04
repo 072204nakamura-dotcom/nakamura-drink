@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2F4F3E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ドリンク台帳｜洋食だいにんぐなかむら</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#2B2B28; --sub:#5A574E; --line:#DDD8CC; --bg:#F6F4EF; --card:#fff;
+  --green:#2F4F3E; --green2:#3E6652; --gold:#8C6B2F; --red:#A33A2A; --soft:#F0EDE4;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+  font-family:"Zen Kaku Gothic New",sans-serif;font-size:15px;line-height:1.7}
+button,input,select,textarea{font-family:inherit;font-size:16px;color:var(--ink)}
+button{cursor:pointer}
+
+/* ── 上の帯 ── */
+header{position:sticky;top:0;z-index:20;background:var(--green);color:#fff;
+  padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;align-items:center;gap:10px}
+header h1{font-size:18px;margin:0;flex:1;letter-spacing:.04em;font-weight:700}
+header h1 small{display:block;font-size:12px;font-weight:400;opacity:.85;letter-spacing:.02em}
+.hbtn{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);color:#fff;
+  border-radius:20px;padding:6px 12px;font-size:14px;font-weight:500;white-space:nowrap;text-decoration:none}
+#sync{font-size:12px;opacity:.9;white-space:nowrap}
+
+main{padding:12px 12px calc(90px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
+section.tab{display:none}
+section.tab.on{display:block}
+
+/* ── 下のタブ ── */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);
+  display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;padding:9px 0 8px;font-size:13px;color:var(--sub);font-weight:500}
+nav button .i{display:block;font-size:22px;line-height:1.2}
+nav button.on{color:var(--green);font-weight:700}
+nav button.on .i{transform:scale(1.08)}
+
+/* ── 一覧 ── */
+.tools{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.tools input[type=search]{flex:1 1 180px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:18px;padding:6px 13px;font-size:14px;font-weight:500}
+.chip.on{background:var(--green);border-color:var(--green);color:#fff}
+.showopt{display:flex;gap:14px;font-size:14px;color:var(--sub);margin:2px 2px 10px;flex-wrap:wrap}
+.showopt label{display:flex;align-items:center;gap:5px}
+.showopt input{width:18px;height:18px}
+
+.group{margin:16px 0 6px;font-size:15px;font-weight:700;color:var(--green);
+  display:flex;align-items:baseline;gap:8px;border-bottom:2px solid var(--green);padding-bottom:3px}
+.group small{font-size:13px;color:var(--sub);font-weight:400}
+
+.row{display:flex;align-items:flex-start;gap:10px;background:var(--card);border:1px solid var(--line);
+  border-radius:12px;padding:10px 12px;margin-bottom:7px}
+.row.out{background:#F3F1EC}
+.row.out .nm{color:var(--sub);text-decoration:line-through;text-decoration-color:#B8B2A4}
+.row.gone{opacity:.6}
+.chk{flex:0 0 34px;height:34px;border-radius:9px;border:2px solid var(--green);background:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#fff;margin-top:2px}
+.chk.on{background:var(--green)}
+.chk.busy{opacity:.45}
+.body{flex:1;min-width:0}
+.nm{font-size:17px;font-weight:700;line-height:1.45;word-break:break-word}
+.nm .yr{font-size:14px;font-weight:500;color:var(--sub);margin-left:4px}
+.meta{font-size:14px;color:var(--sub);line-height:1.6;margin-top:1px}
+.price{font-size:15px;font-weight:700;margin-top:2px}
+.price span{margin-right:10px;white-space:nowrap}
+.price em{font-style:normal;font-weight:500;font-size:13px;color:var(--sub);margin-right:3px}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:4px;padding:1px 6px;margin:3px 4px 0 0;vertical-align:middle}
+.tag.soldout{background:#EADBD7;color:var(--red)}
+.tag.gone{background:#E2E0DA;color:var(--sub)}
+.tag.nocost{background:#F3E8C9;color:#6B5216}
+.tag.diff{background:#E1EAF3;color:#2E4A66}
+.tag.badge{background:var(--soft);color:var(--gold)}
+.edit{flex:0 0 auto;align-self:center;background:none;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px;color:var(--sub)}
+.count{font-size:14px;color:var(--sub);margin:6px 2px}
+.empty{text-align:center;color:var(--sub);padding:30px 10px;font-size:15px}
+
+/* ── 共通の部品 ── */
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h2{font-size:17px;margin:0 0 6px;color:var(--green)}
+.card p{margin:4px 0;font-size:15px}
+.note{font-size:14px;color:var(--sub)}
+.big{display:block;width:100%;border:0;border-radius:12px;padding:15px 12px;font-size:17px;font-weight:700;
+  background:var(--green);color:#fff;margin:8px 0}
+.big.alt{background:#fff;color:var(--green);border:2px solid var(--green)}
+.big.gold{background:var(--gold)}
+.big:disabled{opacity:.5}
+.btn{border:1px solid var(--green);background:#fff;color:var(--green);border-radius:9px;padding:8px 13px;font-size:15px;font-weight:700}
+.btn.fill{background:var(--green);color:#fff}
+.btn.plain{border-color:var(--line);color:var(--sub);font-weight:500}
+.btn.warn{border-color:var(--red);color:var(--red)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
+/* ── 入荷 ── */
+.shoot{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.shoot label{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  background:#fff;border:2px dashed var(--green);border-radius:14px;padding:22px 8px;text-align:center;
+  font-weight:700;font-size:16px;color:var(--green)}
+.shoot label .i{font-size:34px;line-height:1.1}
+.shoot label small{font-weight:400;font-size:13px;color:var(--sub)}
+.shoot input{display:none}
+#progress{display:none;text-align:center;padding:20px 10px}
+#progress.on{display:block}
+.spin{width:38px;height:38px;border:4px solid var(--soft);border-top-color:var(--green);border-radius:50%;
+  margin:0 auto 10px;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#preview{max-width:100%;max-height:220px;border-radius:10px;display:block;margin:10px auto}
+.cand{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.cand.done{opacity:.55}
+.cand .read{font-size:13px;color:var(--sub)}
+.cand .rnm{font-size:17px;font-weight:700;margin:2px 0}
+.cand .match{margin-top:8px;padding:9px 11px;background:var(--soft);border-radius:10px;font-size:15px}
+.cand .match b{color:var(--green)}
+.cand .new{margin-top:8px;padding:9px 11px;background:#F3E8C9;border-radius:10px;font-size:15px}
+.cmp{font-size:15px;margin-top:4px}
+.cmp .arr{color:var(--sub);margin:0 4px}
+.cmp .up{color:var(--red);font-weight:700}
+.cmp .dn{color:#2E5E3E;font-weight:700}
+.result-done{font-size:14px;color:var(--green);font-weight:700;margin-top:6px}
+
+/* ── 印刷 ── */
+.pr{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:14px;
+  padding:14px;margin-bottom:10px;width:100%;text-align:left}
+.pr .i{font-size:30px;flex:0 0 auto}
+.pr b{display:block;font-size:17px}
+.pr span{font-size:14px;color:var(--sub)}
+.popt{font-size:15px;display:flex;align-items:center;gap:8px;margin:6px 2px}
+.popt input{width:20px;height:20px}
+
+/* ── 編集シート（下から出る） ── */
+#mask{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:40;display:none}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;border-radius:18px 18px 0 0;
+  max-height:92vh;overflow:auto;transform:translateY(105%);transition:transform .22s ease;
+  padding:14px 16px calc(20px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
+#sheet.on{transform:none}
+body.sheet-on #mask{display:block}
+.sh-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sh-head h2{flex:1;font-size:18px;margin:0;color:var(--green)}
+.x{background:var(--soft);border:0;border-radius:50%;width:36px;height:36px;font-size:20px}
+.f{margin:10px 0}
+.f > label{display:block;font-size:14px;font-weight:700;color:var(--sub);margin-bottom:3px}
+.f input[type=text],.f input[type=number],.f input:not([type]),.f select,.f textarea{
+  width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:9px;background:#fff}
+.f textarea{min-height:76px;resize:vertical;line-height:1.6}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{flex:1;border:0;background:#fff;padding:10px 4px;font-size:15px;font-weight:500;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--green);color:#fff;font-weight:700}
+.calcbox{background:var(--soft);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:15px}
+.calcbox .row2{display:flex;justify-content:space-between;gap:8px}
+.calcbox b{font-size:16px}
+.ck{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500}
+.ck input{width:22px;height:22px}
+#sh-photo{max-width:100%;max-height:200px;border-radius:10px;display:none;margin:6px 0}
+
+/* ── 合言葉 ── */
+#gate{position:fixed;inset:0;z-index:60;background:var(--bg);display:none;align-items:center;justify-content:center;padding:20px}
+#gate.on{display:flex}
+#gate .card{max-width:380px;width:100%}
+#gate input{width:100%;padding:13px;font-size:20px;border:1px solid var(--line);border-radius:10px;letter-spacing:.15em;text-align:center}
+
+/* ── お知らせ ── */
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);
+  background:#2B2B28;color:#fff;padding:10px 16px;border-radius:22px;font-size:15px;z-index:70;opacity:0;
+  transition:all .2s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.err{background:var(--red)}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>ドリンク台帳<small>洋食だいにんぐなかむら</small></h1>
+  <span id="sync"></span>
+  <a class="hbtn" href="manual.html" target="_blank" rel="noopener">❓ 使い方</a>
+</header>
+
+<main>
+  <!-- ===== 一覧 ===== -->
+  <section class="tab on" id="tab-list">
+    <div class="tools">
+      <input type="search" id="q" placeholder="商品名・産地で探す">
+      <button class="btn" id="btn-add">＋ 追加</button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="showopt">
+      <label><input type="checkbox" id="show-out" checked> 品切れも表示</label>
+      <label><input type="checkbox" id="show-gone"> 終売も表示</label>
+    </div>
+    <div class="count" id="count"></div>
+    <div id="list"><div class="empty">読み込み中…</div></div>
+  </section>
+
+  <!-- ===== 入荷 ===== -->
+  <section class="tab" id="tab-in">
+    <div class="card">
+      <h2>写真で取り込む</h2>
+      <p class="note">ラベルなら1本ずつ、納品書なら1枚まるごと。AIが銘柄と値段を読み取ります。</p>
+      <div class="shoot">
+        <label><span class="i">🍷</span>ラベルを撮る<small>ボトル1本</small>
+          <input type="file" accept="image/*" capture="environment" data-kind="label"></label>
+        <label><span class="i">📄</span>納品書を撮る<small>見積書・請求書も</small>
+          <input type="file" accept="image/*" capture="environment" data-kind="invoice"></label>
+      </div>
+      <p class="note" style="margin-top:10px">撮った写真を選び直すときは、もう一度ボタンを押して「写真ライブラリ」から選べます。</p>
+    </div>
+    <div id="progress"><div class="spin"></div><div id="progress-text">読み取り中…</div></div>
+    <img id="preview" alt="" style="display:none">
+    <div id="cands"></div>
+    <div class="card">
+      <h2>手で入れる</h2>
+      <p class="note">写真が無いとき、AIの鍵がまだ無いときはこちら。</p>
+      <button class="big alt" id="btn-add2">＋ 新しい商品を手で登録</button>
+    </div>
+  </section>
+
+  <!-- ===== 印刷 ===== -->
+  <section class="tab" id="tab-print">
+    <div class="card">
+      <h2>メニューを印刷する</h2>
+      <p class="note">✓が付いている（販売中の）商品だけが載ります。すべて白黒・A4です。<br>
+      印刷はパソコンのEdgeがおすすめ。スマホでは中身の確認だけにしてください。</p>
+    </div>
+    <button class="pr" data-print="wine"><span class="i">🍷</span><div><b>ワインリスト</b><span>お客様用。色ごと・グラスとボトルの値段</span></div></button>
+    <label class="popt"><input type="checkbox" id="opt-desc" checked> ワインの紹介文も載せる</label>
+    <button class="pr" data-print="drink"><span class="i">🍺</span><div><b>ドリンクメニュー</b><span>お客様用。ワイン以外の全部</span></div></button>
+    <button class="pr" data-print="cost"><span class="i">📋</span><div><b>ワイン価格表（店内用）</b><span>仕入値・原価率入り。お客様に見せない</span></div></button>
+  </section>
+
+  <!-- ===== 設定 ===== -->
+  <section class="tab" id="tab-set">
+    <div class="card">
+      <h2>AIの鍵（Gemini APIキー）</h2>
+      <p id="key-state" class="note">確認中…</p>
+      <div class="f"><input type="text" id="key-in" placeholder="AIza… で始まる文字を貼りつけ" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+      <button class="btn fill" id="btn-key">登録する</button>
+      <p class="note" style="margin-top:10px">鍵の取り方は「❓ 使い方」の「最初の準備」に書いてあります。鍵はGoogleの中にだけ保存され、このスマホには残りません。</p>
+    </div>
+    <div class="card">
+      <h2>合言葉</h2>
+      <p class="note">スタッフに伝えれば、同じ台帳をスマホから操作できます。</p>
+      <div class="f"><input type="text" id="pass-new" placeholder="新しい合言葉（英数字4〜20文字）" autocomplete="off" autocapitalize="off"></div>
+      <div class="btns">
+        <button class="btn fill" id="btn-pass">合言葉を変える</button>
+        <button class="btn plain" id="btn-logout">この端末から外す</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>値段の決め方</h2>
+      <p>ボトル＝税込原価×2＋1,500円（10円単位で四捨五入）</p>
+      <p>グラス100ml＝税込原価÷2（10円単位で切り上げ）</p>
+      <p>グラス50ml＝100mlの半額（10円単位で切り上げ）</p>
+      <p>3杯以上＝100mlの1割引（10円単位で四捨五入）</p>
+      <p class="note">税込原価＝仕入（税抜）×1.1。仕入値を入れると「計算する」で上の式どおりに出ます。出た値段は手で直せます。</p>
+    </div>
+    <div class="card">
+      <h2>もとのデータ</h2>
+      <div class="btns">
+        <a class="btn" href="https://docs.google.com/spreadsheets/d/1mXQsgrgtk2wddrvTetZK70BAe0Ni2l2ZGjTx28aQGSc/edit" target="_blank" rel="noopener">スプレッドシートを開く</a>
+        <button class="btn plain" id="btn-reload">読み込み直す</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button class="on" data-tab="list"><span class="i">📋</span>一覧</button>
+  <button data-tab="in"><span class="i">📷</span>入荷</button>
+  <button data-tab="print"><span class="i">🖨</span>印刷</button>
+  <button data-tab="set"><span class="i">⚙</span>設定</button>
+</nav>
+
+<!-- ===== 編集シート ===== -->
+<div id="mask"></div>
+<div id="sheet" role="dialog" aria-modal="true">
+  <div class="sh-head"><h2 id="sh-title">商品の編集</h2><button class="x" id="sh-close" aria-label="閉じる">×</button></div>
+  <img id="sh-photo" alt="">
+  <div class="f"><label>種別</label><select id="e-kind"></select></div>
+  <div class="f" id="f-color"><label>色</label>
+    <div class="seg" id="e-color"><button data-v="泡">泡</button><button data-v="白">白</button><button data-v="ロゼ">ロゼ</button><button data-v="赤">赤</button></div></div>
+  <div class="f"><label>商品名</label><input type="text" id="e-name"></div>
+  <div class="two">
+    <div class="f"><label id="l-year">年（ヴィンテージ）</label><input type="text" id="e-year" inputmode="numeric"></div>
+    <div class="f"><label id="l-origin">産地</label><input type="text" id="e-origin"></div>
+  </div>
+  <div class="f"><label>紹介文（お客様用メニューに載ります）</label><textarea id="e-desc"></textarea></div>
+  <div class="f"><label>目印（例：期間限定・ボトルのみ・ノンカフェイン）</label><input type="text" id="e-badge"></div>
+
+  <div id="wine-fields">
+    <div class="f"><label>仕入値（税抜・1本）</label>
+      <div style="display:flex;gap:8px"><input type="number" id="e-cost" inputmode="numeric" style="flex:1"><button class="btn fill" id="btn-calc">計算する</button></div></div>
+    <div class="calcbox" id="calcbox" style="display:none"></div>
+    <div class="f" style="display:flex;gap:18px;flex-wrap:wrap">
+      <label class="ck"><input type="checkbox" id="e-glass"> グラスで出す</label>
+      <label class="ck"><input type="checkbox" id="e-bottle"> ボトルで出す</label>
+    </div>
+    <div class="three">
+      <div class="f"><label>グラス50ml</label><input type="number" id="e-p50" inputmode="numeric"></div>
+      <div class="f"><label>グラス100ml</label><input type="number" id="e-p100" inputmode="numeric"></div>
+      <div class="f"><label>ボトル</label><input type="number" id="e-pbtl" inputmode="numeric"></div>
+    </div>
+  </div>
+  <div id="drink-fields">
+    <div class="f"><label>値段（税込。「¥1,200〜」のような書き方もできます）</label><input type="text" id="e-price"></div>
+  </div>
+
+  <div class="f"><label>状態</label>
+    <div class="seg" id="e-state"><button data-v="販売中">販売中</button><button data-v="品切れ">品切れ</button><button data-v="終売">終売</button></div>
+    <p class="note" style="margin:4px 2px 0">品切れ＝メニューから一時的に外す／終売＝もう扱わない（一覧からも隠れる）</p></div>
+
+  <button class="big" id="btn-save">保存する</button>
+  <p class="note" id="sh-id" style="text-align:right"></p>
+</div>
+
+<!-- ===== 合言葉 ===== -->
+<div id="gate">
+  <div class="card">
+    <h2 id="gate-title">合言葉を入れてください</h2>
+    <p class="note" id="gate-note">店のスタッフだけが使えます。合言葉は店主に聞いてください。</p>
+    <div class="f"><input type="password" id="gate-in" autocomplete="current-password" autocapitalize="off"></div>
+    <button class="big" id="gate-btn">入る</button>
+    <p class="note" id="gate-err" style="color:var(--red)"></p>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ==========================================================
+   ドリンク台帳 — 画面の動き
+   データはGoogleスプレッドシート（GAS経由）。読み書きはGET、写真だけPOST。
+   ========================================================== */
+const GAS = 'https://script.google.com/macros/s/AKfycbwuqvXcvehQIvERZVmFNhszbCGkwOgvcuosvfRymFGEHWUkF_A2-TCpfgUGphATIsO8/exec';
+const KINDS = ['ワイン','スパークリング','ビール','日本酒','焼酎','カクテル','ノンアルコール','ソフトドリンク','珈琲・お茶','その他'];
+const COLORS = ['泡','白','ロゼ','赤'];
+
+let ITEMS = [];          // 全商品
+let PASS = '';           // 合言葉（この端末に覚えておく）
+let HAS_KEY = false;     // AIの鍵があるか
+let FILTER = 'すべて';
+let EDIT = null;         // 編集中の商品
+
+/* ---------- 小さな道具 ---------- */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const yen = v => (v === '' || v == null || isNaN(Number(v))) ? '' : '¥' + Number(v).toLocaleString();
+const n = v => { const x = parseInt(String(v == null ? '' : v).replace(/[^\d]/g, ''), 10); return isNaN(x) ? '' : x; };
+function store(k, v) { try { v === undefined ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
+function load(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+
+function toast(msg, err) {
+  const t = $('#toast'); t.textContent = msg; t.className = 'on' + (err ? ' err' : '');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.className = '', err ? 4200 : 2200);
+}
+function syncMark(s) { $('#sync').textContent = s; }
+
+/* ---------- 値段の計算（店の決まり） ---------- */
+const r10 = x => Math.floor(x / 10 + 0.5) * 10;           // 10円単位で四捨五入
+const c10 = x => Math.ceil(x / 10 - 1e-9) * 10;           // 10円単位で切り上げ
+function calc(costEx) {
+  const c = Number(costEx); if (!c) return null;
+  const tax = Math.round(c * 1.1);
+  const bottle = r10(tax * 2 + 1500);
+  const p100 = c10(tax / 2);
+  return { tax, bottle, p100, p50: c10(p100 / 2), three: r10(p100 * 0.9), rate: tax / bottle };
+}
+const three = p100 => p100 ? r10(Number(p100) * 0.9) : '';
+
+/* ---------- GASとのやりとり ---------- */
+async function get(action, data) {
+  let url = GAS + '?action=' + action;
+  if (data) url += '&data=' + encodeURIComponent(JSON.stringify(data));
+  const r = await fetch(url, { redirect: 'follow' });
+  return r.json();
+}
+const admin = d => get('admin', Object.assign({ pass: PASS }, d));
+
+/* ---------- はじめ ---------- */
+async function start() {
+  PASS = load('drink_pass');
+  syncMark('読み込み中…');
+  try {
+    if (!PASS) {
+      const st = await get('admin', { op: 'status' });
+      return openGate(!st.hasPass);
+    }
+    await reload();
+  } catch (e) {
+    syncMark('つながりません');
+    $('#list').innerHTML = '<div class="empty">データを読み込めませんでした。電波を確かめて、上の「読み込み直す」を試してください。<br><small>' + esc(e.message) + '</small></div>';
+  }
+}
+
+async function reload() {
+  syncMark('読み込み中…');
+  const r = await admin({ op: 'list' });
+  if (!r.ok) {
+    if (r.code === 'auth') {
+      if (/15分/.test(r.error || '')) throw new Error(r.error); // 一時的に止まっているだけなので、覚えた合言葉は消さない
+      store('drink_pass'); PASS = ''; return openGate(false);
+    }
+    throw new Error(r.error || '読み込めません');
+  }
+  ITEMS = r.items;
+  const c = await admin({ op: 'check' });
+  HAS_KEY = !!(c && c.hasKey);
+  showKeyState();
+  syncMark('最新 ' + (r.at || '').slice(11));
+  renderChips(); renderList();
+}
+
+function openGate(first) {
+  $('#gate').classList.add('on');
+  $('#gate-title').textContent = first ? '最初の合言葉を決めてください' : '合言葉を入れてください';
+  $('#gate-note').textContent = first
+    ? 'この台帳を使う人だけが知る言葉です（英数字4〜20文字）。決めたらスタッフに伝えてください。'
+    : '店のスタッフだけが使えます。合言葉は店主に聞いてください。';
+  $('#gate-btn').textContent = first ? 'この合言葉に決める' : '入る';
+  $('#gate-in').type = first ? 'text' : 'password';
+  $('#gate').dataset.first = first ? '1' : '';
+  syncMark('');
+  setTimeout(() => $('#gate-in').focus(), 200);
+}
+
+$('#gate-btn').onclick = async () => {
+  const v = $('#gate-in').value.trim();
+  $('#gate-err').textContent = '';
+  if (!v) return;
+  $('#gate-btn').disabled = true;
+  try {
+    if ($('#gate').dataset.first) {
+      const r = await get('admin', { op: 'firstPass', newPass: v });
+      if (!r.ok) throw new Error(r.error);
+    } else {
+      PASS = v;
+      const r = await admin({ op: 'check' });
+      if (!r.ok) { PASS = ''; throw new Error(r.error || '合言葉が違います'); }
+    }
+    PASS = v; store('drink_pass', v);
+    $('#gate').classList.remove('on'); $('#gate-in').value = '';
+    await reload();
+    toast('ようこそ');
+  } catch (e) {
+    $('#gate-err').textContent = e.message;
+  } finally {
+    $('#gate-btn').disabled = false;
+  }
+};
+$('#gate-in').addEventListener('keydown', e => { if (e.key === 'Enter') $('#gate-btn').click(); });
+
+/* ---------- タブ ---------- */
+$$('nav button').forEach(b => b.onclick = () => {
+  $$('nav button').forEach(x => x.classList.toggle('on', x === b));
+  $$('section.tab').forEach(s => s.classList.toggle('on', s.id === 'tab-' + b.dataset.tab));
+  window.scrollTo(0, 0);
+});
+
+/* ---------- 一覧 ---------- */
+function renderChips() {
+  const kinds = ['すべて'].concat(KINDS.filter(k => ITEMS.some(i => i['種別'] === k)));
+  $('#chips').innerHTML = kinds.map(k => `<button class="chip${k === FILTER ? ' on' : ''}" data-k="${esc(k)}">${esc(k)}</button>`).join('');
+  $$('#chips .chip').forEach(c => c.onclick = () => { FILTER = c.dataset.k; renderChips(); renderList(); });
+}
+
+function sortKey(i) {
+  const ki = KINDS.indexOf(i['種別']);
+  const ci = i['種別'] === 'ワイン' ? COLORS.indexOf(i['色']) : 0;
+  return [ki < 0 ? 99 : ki, ci < 0 ? 9 : ci, Number(i['並び順']) || 9999];
+}
+function sorted(list) {
+  return list.slice().sort((a, b) => {
+    const x = sortKey(a), y = sortKey(b);
+    for (let k = 0; k < 3; k++) if (x[k] !== y[k]) return x[k] - y[k];
+    return 0;
+  });
+}
+function groupName(i) { return i['種別'] === 'ワイン' ? 'ワイン（' + (i['色'] || '色未設定') + '）' : i['種別']; }
+
+function priceLine(i) {
+  if (i['種別'] === 'ワイン') {
+    const p = [];
+    if (i['50ml']) p.push('<span><em>50ml</em>' + yen(i['50ml']) + '</span>');
+    if (i['100ml']) p.push('<span><em>100ml</em>' + yen(i['100ml']) + '</span>');
+    if (i['ボトル']) p.push('<span><em>ボトル</em>' + yen(i['ボトル']) + '</span>');
+    return p.join('') || '<span style="color:var(--red)">値段未設定</span>';
+  }
+  return '<span>' + esc(i['単品価格'] ? (/^\d+$/.test(i['単品価格']) ? yen(i['単品価格']) : i['単品価格']) : '値段未設定') + '</span>';
+}
+
+function diffNote(i) {
+  // 今の値段が計算と違うときだけ小さく知らせる（据え置きの値段もあるので直しはしない）
+  if (i['種別'] !== 'ワイン' || !i['仕入税抜']) return '';
+  const c = calc(i['仕入税抜']); if (!c) return '';
+  const d = [];
+  if (i['ボトル'] && Number(i['ボトル']) !== c.bottle) d.push('ボトル計算' + yen(c.bottle));
+  if (i['100ml'] && Number(i['100ml']) !== c.p100) d.push('100ml計算' + yen(c.p100));
+  return d.length ? '<span class="tag diff">' + d.join('・') + '</span>' : '';
+}
+
+function renderList() {
+  const q = $('#q').value.trim().toLowerCase();
+  const showOut = $('#show-out').checked, showGone = $('#show-gone').checked;
+  const list = sorted(ITEMS).filter(i => {
+    if (FILTER !== 'すべて' && i['種別'] !== FILTER) return false;
+    if (i['状態'] === '品切れ' && !showOut) return false;
+    if (i['状態'] === '終売' && !showGone) return false;
+    if (q && !(i['商品名'] + ' ' + i['産地'] + ' ' + i['バッジ']).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const on = ITEMS.filter(i => i['状態'] === '販売中').length;
+  const out = ITEMS.filter(i => i['状態'] === '品切れ').length;
+  $('#count').textContent = `販売中 ${on}品／品切れ ${out}品` + (list.length !== ITEMS.length ? `（表示 ${list.length}品）` : '');
+
+  if (!list.length) { $('#list').innerHTML = '<div class="empty">当てはまる商品がありません</div>'; return; }
+  let html = '', g = '';
+  list.forEach(i => {
+    const gn = groupName(i);
+    if (gn !== g) {
+      g = gn;
+      const tot = list.filter(x => groupName(x) === gn).length;
+      html += `<div class="group">${esc(gn)}<small>${tot}品</small></div>`;
+    }
+    const st = i['状態'];
+    const cls = st === '品切れ' ? ' out' : st === '終売' ? ' gone' : '';
+    const tags = (st === '品切れ' ? '<span class="tag soldout">品切れ</span>' : '')
+      + (st === '終売' ? '<span class="tag gone">終売</span>' : '')
+      + (i['種別'] === 'ワイン' && !i['仕入税抜'] ? '<span class="tag nocost">仕入値未入力</span>' : '')
+      + (i['バッジ'] ? '<span class="tag badge">' + esc(i['バッジ']) + '</span>' : '')
+      + diffNote(i);
+    html += `<div class="row${cls}" data-id="${esc(i.ID)}">
+      <button class="chk${st === '販売中' ? ' on' : ''}" data-id="${esc(i.ID)}" aria-label="販売中の切り替え">${st === '販売中' ? '✓' : ''}</button>
+      <div class="body">
+        <div class="nm">${esc(i['商品名'])}${i['年'] ? '<span class="yr">' + esc(i['年']) + '</span>' : ''}</div>
+        ${i['産地'] ? '<div class="meta">' + esc(i['産地']) + '</div>' : ''}
+        <div class="price">${priceLine(i)}</div>
+        ${tags ? '<div>' + tags + '</div>' : ''}
+      </div>
+      <button class="edit" data-id="${esc(i.ID)}">編集</button>
+    </div>`;
+  });
+  $('#list').innerHTML = html;
+  $$('#list .chk').forEach(b => b.onclick = () => toggle(b));
+  $$('#list .edit').forEach(b => b.onclick = () => openSheet(ITEMS.find(x => x.ID === b.dataset.id)));
+}
+['#q', '#show-out', '#show-gone'].forEach(s => $(s).addEventListener('input', renderList));
+
+// ✓をタップ：販売中⇔品切れ（終売はいったん販売中に戻す）
+async function toggle(btn) {
+  const it = ITEMS.find(x => x.ID === btn.dataset.id); if (!it) return;
+  const prev = it['状態'];
+  const next = prev === '販売中' ? '品切れ' : '販売中';
+  it['状態'] = next; renderList();
+  try {
+    const r = await admin({ op: 'state', id: it.ID, state: next });
+    if (!r.ok) throw new Error(r.error);
+    toast(it['商品名'] + '：' + next);
+  } catch (e) {
+    it['状態'] = prev; renderList();
+    toast('保存できませんでした：' + e.message, true);
+  }
+}
+
+/* ---------- 編集シート ---------- */
+$('#e-kind').innerHTML = KINDS.map(k => `<option>${k}</option>`).join('');
+function seg(id, v) { $$('#' + id + ' button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); }
+function segVal(id) { const b = $('#' + id + ' button.on'); return b ? b.dataset.v : ''; }
+['e-color', 'e-state'].forEach(id => $$('#' + id + ' button').forEach(b => b.onclick = () => seg(id, b.dataset.v)));
+
+function kindView() {
+  const wine = $('#e-kind').value === 'ワイン';
+  $('#f-color').style.display = wine ? '' : 'none';
+  $('#wine-fields').style.display = wine ? '' : 'none';
+  $('#drink-fields').style.display = wine ? 'none' : '';
+  $('#l-year').textContent = wine ? '年（ヴィンテージ）' : '容量など';
+  $('#l-origin').textContent = wine ? '産地' : '銘柄・メーカー';
+}
+$('#e-kind').onchange = kindView;
+
+function openSheet(it, fromOcr) {
+  EDIT = it ? Object.assign({}, it) : { '種別': 'ワイン', '色': '赤', '状態': '販売中', 'グラス販売': '', 'ボトル販売': '○' };
+  const e = EDIT;
+  $('#sh-title').textContent = e.ID ? '商品の編集' : (fromOcr ? '読み取った商品を登録' : '新しい商品');
+  $('#e-kind').value = KINDS.includes(e['種別']) ? e['種別'] : 'その他';
+  seg('e-color', e['色'] || '');
+  $('#e-name').value = e['商品名'] || '';
+  $('#e-year').value = e['年'] || '';
+  $('#e-origin').value = e['産地'] || '';
+  $('#e-desc').value = e['説明'] || '';
+  $('#e-badge').value = e['バッジ'] || '';
+  $('#e-cost').value = e['仕入税抜'] || '';
+  $('#e-glass').checked = !!e['グラス販売'];
+  $('#e-bottle').checked = !!e['ボトル販売'];
+  $('#e-p50').value = e['50ml'] || '';
+  $('#e-p100').value = e['100ml'] || '';
+  $('#e-pbtl').value = e['ボトル'] || '';
+  $('#e-price').value = e['単品価格'] || '';
+  seg('e-state', e['状態'] || '販売中');
+  $('#sh-id').textContent = e.ID ? '番号 ' + e.ID + (e['更新日時'] ? '　最終更新 ' + e['更新日時'] : '') : '';
+  const ph = $('#sh-photo');
+  if (e['写真']) { ph.src = 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(e['写真']) + '&sz=w600'; ph.style.display = 'block'; }
+  else ph.style.display = 'none';
+  showCalc();
+  kindView();
+  document.body.classList.add('sheet-on');
+  $('#sheet').classList.add('on');
+  $('#sheet').scrollTop = 0;
+}
+function closeSheet() { document.body.classList.remove('sheet-on'); $('#sheet').classList.remove('on'); EDIT = null; }
+$('#sh-close').onclick = closeSheet;
+$('#mask').onclick = closeSheet;
+$('#btn-add').onclick = () => openSheet(null);
+$('#btn-add2').onclick = () => openSheet(null);
+
+function showCalc() {
+  const c = calc($('#e-cost').value);
+  const box = $('#calcbox');
+  if (!c) { box.style.display = 'none'; return; }
+  box.style.display = '';
+  box.innerHTML = `<div class="row2"><span>税込原価</span><b>${yen(c.tax)}</b></div>
+    <div class="row2"><span>計算上のボトル</span><b>${yen(c.bottle)}</b></div>
+    <div class="row2"><span>計算上のグラス 100ml／50ml</span><b>${yen(c.p100)}／${yen(c.p50)}</b></div>
+    <div class="row2"><span>3杯以上（100ml）</span><b>${yen(c.three)}</b></div>
+    <div class="row2"><span>ボトルの原価率</span><b>${(c.rate * 100).toFixed(1)}%</b></div>`;
+}
+$('#e-cost').addEventListener('input', showCalc);
+$('#btn-calc').onclick = () => {
+  const c = calc($('#e-cost').value);
+  if (!c) return toast('仕入値を入れてください', true);
+  if ($('#e-bottle').checked || !$('#e-glass').checked) { $('#e-pbtl').value = c.bottle; $('#e-bottle').checked = true; }
+  if ($('#e-glass').checked) { $('#e-p100').value = c.p100; $('#e-p50').value = c.p50; }
+  toast('式どおりの値段を入れました');
+};
+$('#e-glass').onchange = () => { if (!$('#e-glass').checked) { $('#e-p50').value = ''; $('#e-p100').value = ''; } };
+$('#e-bottle').onchange = () => { if (!$('#e-bottle').checked) $('#e-pbtl').value = ''; };
+
+$('#btn-save').onclick = async () => {
+  const wine = $('#e-kind').value === 'ワイン';
+  const it = Object.assign({}, EDIT, {
+    '種別': $('#e-kind').value,
+    '色': wine ? segVal('e-color') : '',
+    '商品名': $('#e-name').value.trim(),
+    '年': $('#e-year').value.trim(),
+    '産地': $('#e-origin').value.trim(),
+    '説明': $('#e-desc').value.trim(),
+    'バッジ': $('#e-badge').value.trim(),
+    '仕入税抜': wine ? n($('#e-cost').value) : (EDIT['仕入税抜'] || ''),
+    '50ml': wine && $('#e-glass').checked ? n($('#e-p50').value) : '',
+    '100ml': wine && $('#e-glass').checked ? n($('#e-p100').value) : '',
+    'ボトル': wine && $('#e-bottle').checked ? n($('#e-pbtl').value) : '',
+    '単品価格': wine ? '' : $('#e-price').value.trim(),
+    'グラス販売': wine && $('#e-glass').checked ? '○' : '',
+    'ボトル販売': wine && $('#e-bottle').checked ? '○' : '',
+    '状態': segVal('e-state') || '販売中'
+  });
+  if (!it['商品名']) return toast('商品名を入れてください', true);
+  if (wine && !it['色']) return toast('ワインの色を選んでください', true);
+  if (wine && !it['100ml'] && !it['ボトル']) return toast('グラスかボトルの値段を入れてください', true);
+  $('#btn-save').disabled = true; $('#btn-save').textContent = '保存中…';
+  try {
+    const r = await admin({ op: 'save', item: it });
+    if (!r.ok) throw new Error(r.error);
+    const i = ITEMS.findIndex(x => x.ID === r.id);
+    if (i >= 0) ITEMS[i] = r.item; else ITEMS.push(r.item);
+    renderChips(); renderList();
+    if (EDIT && EDIT._cand != null) markCand(EDIT._cand, '登録しました（' + r.id + '）');
+    closeSheet();
+    toast('保存しました');
+  } catch (e) {
+    toast('保存できませんでした：' + e.message, true);
+  } finally {
+    $('#btn-save').disabled = false; $('#btn-save').textContent = '保存する';
+  }
+};
+
+/* ---------- 入荷（写真をAIで読み取る） ---------- */
+function shrink(file, max) {
+  return new Promise((ok, ng) => {
+    const fr = new FileReader();
+    fr.onerror = () => ng(new Error('写真を開けません'));
+    fr.onload = () => {
+      const img = new Image();
+      img.onerror = () => ng(new Error('写真を開けません（HEIC形式のときは、カメラの設定で「互換性優先」にしてください）'));
+      img.onload = () => {
+        const s = Math.min(1, max / Math.max(img.width, img.height));
+        const cv = document.createElement('canvas');
+        cv.width = Math.round(img.width * s); cv.height = Math.round(img.height * s);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        ok(cv.toDataURL('image/jpeg', 0.85));
+      };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const jobId = () => Array.from(crypto.getRandomValues(new Uint8Array(6))).map(b => b.toString(16).padStart(2, '0')).join('');
+
+let CANDS = [];
+$$('.shoot input').forEach(inp => inp.onchange = async () => {
+  const f = inp.files && inp.files[0]; inp.value = '';
+  if (!f) return;
+  if (!HAS_KEY) { toast('先に「設定」でAIの鍵を登録してください', true); return; }
+  const kind = inp.dataset.kind;
+  $('#cands').innerHTML = '';
+  $('#progress').classList.add('on');
+  $('#progress-text').textContent = '写真を小さくしています…';
+  try {
+    const photo = await shrink(f, kind === 'invoice' ? 2000 : 1600);
+    $('#preview').src = photo; $('#preview').style.display = 'block';
+    const job = jobId();
+    $('#progress-text').textContent = 'AIが読み取っています…（10〜30秒）';
+    // 返事は読めない送り方なので、結果はあとから取りに行く
+    await fetch(GAS, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({ pass: PASS, op: 'ocr', job, photo, kind }) });
+    let res = null;
+    for (let t = 0; t < 45; t++) {
+      await sleep(t < 3 ? 3000 : 2000);
+      const r = await admin({ op: 'ocrResult', job });
+      if (r.ok && r.done) { res = r.result; break; }
+    }
+    if (!res) throw new Error('時間がかかりすぎました。電波の良いところでもう一度撮ってください');
+    if (!res.ok) throw new Error(res.error || '読み取れませんでした');
+    CANDS = (res.items || []).map(x => Object.assign(x, { _photo: res.photo, _match: bestMatch(x) }));
+    renderCands(kind);
+  } catch (e) {
+    $('#cands').innerHTML = '<div class="card"><h2>読み取れませんでした</h2><p>' + esc(e.message) + '</p><p class="note">文字がはっきり写るよう、明るいところで正面から撮り直してください。うまくいかないときは「手で入れる」から登録できます。</p></div>';
+  } finally {
+    $('#progress').classList.remove('on');
+  }
+});
+
+// 名前の似ている登録済み商品を探す（カタカナ・記号の違いを吸収して比べる）
+function norm(s) {
+  return String(s || '').normalize('NFKC').toLowerCase()
+    .replace(/[\s・･\-－―ー〜~'’"“”.,、。()（）［］\[\]「」]/g, '')
+    .replace(/ヴァ/g, 'バ').replace(/ヴィ/g, 'ビ').replace(/ヴェ/g, 'ベ').replace(/ヴォ/g, 'ボ').replace(/ヴ/g, 'ブ');
+}
+function grams(s) { const a = new Set(); for (let i = 0; i < s.length - 1; i++) a.add(s.slice(i, i + 2)); return a; }
+function sim(a, b) {
+  const x = grams(norm(a)), y = grams(norm(b));
+  if (!x.size || !y.size) return 0;
+  let k = 0; x.forEach(g => { if (y.has(g)) k++; });
+  return 2 * k / (x.size + y.size);
+}
+function bestMatch(c) {
+  let best = null, score = 0;
+  ITEMS.forEach(i => {
+    const s = Math.max(sim(c['商品名'], i['商品名']), c['原語名'] ? sim(c['原語名'], i['商品名']) : 0);
+    if (s > score) { score = s; best = i; }
+  });
+  return score >= 0.55 ? best : null;
+}
+
+function costOf(c) {
+  if (c['単価税抜']) return Number(c['単価税抜']);
+  if (c['単価税込']) return Math.round(Number(c['単価税込']) / 1.1);
+  return '';
+}
+
+function renderCands(kind) {
+  if (!CANDS.length) {
+    $('#cands').innerHTML = '<div class="card"><h2>商品が見つかりませんでした</h2><p class="note">ラベルや書類の文字が写るように撮り直してください。</p></div>';
+    return;
+  }
+  let html = `<div class="card"><h2>読み取り結果 ${CANDS.length}件</h2><p class="note">中身を確かめてから、1件ずつ「更新」か「登録」を押してください。読み間違いがあれば編集画面で直せます。</p></div>`;
+  CANDS.forEach((c, k) => {
+    const m = c._match, cost = costOf(c);
+    const readLine = [c['原語名'], c['年'], c['産地'], c['数量'] ? c['数量'] + '本' : '', cost ? '税抜' + yen(cost) : ''].filter(Boolean).join('　');
+    html += `<div class="cand" id="cand-${k}"><div class="read">読み取り</div><div class="rnm">${esc(c['商品名'] || c['原語名'])}</div>
+      <div class="read">${esc(readLine)}</div>`;
+    if (m) {
+      const old = Number(m['仕入税抜']) || 0;
+      const nc = cost ? calc(cost) : null;
+      let cmp = '';
+      if (cost && old !== cost) {
+        cmp += `<div class="cmp">仕入 ${old ? yen(old) : '未入力'}<span class="arr">→</span><b class="${cost > old ? 'up' : 'dn'}">${yen(cost)}</b></div>`;
+        if (nc && m['ボトル']) cmp += `<div class="cmp">ボトル ${yen(m['ボトル'])}<span class="arr">→</span><b>${yen(nc.bottle)}</b>（計算）</div>`;
+        if (nc && m['100ml']) cmp += `<div class="cmp">100ml ${yen(m['100ml'])}<span class="arr">→</span><b>${yen(nc.p100)}</b>（計算）</div>`;
+      } else if (cost) {
+        cmp += '<div class="cmp">仕入値は前と同じです</div>';
+      }
+      html += `<div class="match">登録済みの <b>${esc(m['商品名'])}</b>（${esc(m['状態'])}）と同じ商品のようです。${cmp}</div>
+        <div class="btns">`;
+      if (cost && old !== cost) html += `<button class="btn fill" data-act="price" data-k="${k}">仕入と値段を更新</button><button class="btn" data-act="cost" data-k="${k}">仕入だけ更新</button>`;
+      if (m['状態'] !== '販売中') html += `<button class="btn fill" data-act="back" data-k="${k}">販売中に戻す</button>`;
+      html += `<button class="btn plain" data-act="other" data-k="${k}">別の商品として登録</button><button class="btn plain" data-act="skip" data-k="${k}">何もしない</button></div>`;
+    } else {
+      html += `<div class="new">まだ登録されていない商品です。</div>
+        <div class="btns"><button class="btn fill" data-act="new" data-k="${k}">内容を確かめて登録</button>
+        <button class="btn plain" data-act="skip" data-k="${k}">何もしない</button></div>`;
+    }
+    html += '</div>';
+  });
+  $('#cands').innerHTML = html;
+  $$('#cands [data-act]').forEach(b => b.onclick = () => candAct(b.dataset.act, Number(b.dataset.k)));
+  $('#cands').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function markCand(k, msg) {
+  const el = $('#cand-' + k); if (!el) return;
+  el.classList.add('done');
+  el.querySelectorAll('.btns').forEach(b => b.remove());
+  el.insertAdjacentHTML('beforeend', '<div class="result-done">✓ ' + esc(msg) + '</div>');
+}
+
+function newFromCand(c) {
+  const cost = costOf(c);
+  const kind = KINDS.includes(c['種別']) ? c['種別'] : 'ワイン';
+  const color = COLORS.includes(c['色']) ? c['色'] : (kind === 'スパークリング' ? '泡' : '');
+  const it = { '種別': kind === 'スパークリング' ? 'ワイン' : kind, '色': kind === 'スパークリング' ? '泡' : color,
+    '商品名': c['商品名'] || c['原語名'], '年': c['年'], '産地': c['産地'],
+    '説明': c['品種'] ? c['品種'] + 'から造られる一本。' : '', '仕入税抜': cost,
+    '状態': '販売中', 'ボトル販売': '○', '写真': c._photo || '' };
+  const k = calc(cost);
+  if (k && it['種別'] === 'ワイン') it['ボトル'] = k.bottle;
+  return it;
+}
+
+async function candAct(act, k) {
+  const c = CANDS[k], m = c._match;
+  if (act === 'skip') return markCand(k, '何もしませんでした');
+  if (act === 'new' || act === 'other') {
+    const it = newFromCand(c); it._cand = k;
+    return openSheet(it, true);
+  }
+  const it = Object.assign({}, m);
+  const cost = costOf(c), nc = calc(cost);
+  if (act === 'cost' || act === 'price') it['仕入税抜'] = cost;
+  if (act === 'price' && nc) {
+    if (it['ボトル']) it['ボトル'] = nc.bottle;
+    if (it['100ml']) { it['100ml'] = nc.p100; it['50ml'] = nc.p50; }
+  }
+  if (act === 'back' || act === 'price' || act === 'cost') it['状態'] = '販売中';
+  if (!it['写真'] && c._photo) it['写真'] = c._photo;
+  try {
+    const r = await admin({ op: 'save', item: it });
+    if (!r.ok) throw new Error(r.error);
+    const i = ITEMS.findIndex(x => x.ID === r.id); if (i >= 0) ITEMS[i] = r.item;
+    renderList();
+    markCand(k, { cost: '仕入値を更新しました', price: '仕入値と値段を更新しました', back: '販売中に戻しました' }[act]);
+  } catch (e) {
+    toast('保存できませんでした：' + e.message, true);
+  }
+}
+
+/* ---------- 設定 ---------- */
+function showKeyState() {
+  $('#key-state').innerHTML = HAS_KEY
+    ? '<b style="color:var(--green)">✓ 登録済み</b>　写真の読み取りが使えます。新しい鍵に替えるときだけ下に貼ってください。'
+    : '<b style="color:var(--red)">まだ登録されていません</b>　写真の読み取りを使うには登録が必要です。';
+}
+$('#btn-key').onclick = async () => {
+  const key = $('#key-in').value.trim(); if (!key) return;
+  try {
+    const r = await admin({ op: 'setKey', key });
+    if (!r.ok) throw new Error(r.error);
+    HAS_KEY = true; showKeyState(); $('#key-in').value = '';
+    toast('AIの鍵を登録しました');
+  } catch (e) { toast(e.message, true); }
+};
+$('#btn-pass').onclick = async () => {
+  const v = $('#pass-new').value.trim(); if (!v) return;
+  if (!confirm('合言葉を「' + v + '」に変えます。ほかのスタッフの端末では、入り直しが必要になります。よろしいですか？')) return;
+  try {
+    const r = await admin({ op: 'changePass', newPass: v });
+    if (!r.ok) throw new Error(r.error);
+    PASS = v; store('drink_pass', v); $('#pass-new').value = '';
+    toast('合言葉を変えました。スタッフに伝えてください');
+  } catch (e) { toast(e.message, true); }
+};
+$('#btn-logout').onclick = () => {
+  if (!confirm('この端末から合言葉を消します。次に開くときは入れ直しになります。')) return;
+  store('drink_pass'); location.reload();
+};
+$('#btn-reload').onclick = () => reload().then(() => toast('読み込み直しました')).catch(e => toast(e.message, true));
+
+/* ---------- 印刷（白黒） ---------- */
+$$('[data-print]').forEach(b => b.onclick = () => printOut(b.dataset.print));
+
+function printOut(type) {
+  const on = sorted(ITEMS.filter(i => i['状態'] === '販売中'));
+  const wines = on.filter(i => i['種別'] === 'ワイン');
+  const drinks = on.filter(i => i['種別'] !== 'ワイン');
+  let title, blocks = [];
+  const withDesc = $('#opt-desc').checked;
+
+  if (type === 'wine') {
+    title = 'ワインリスト';
+    blocks.push(`<div class="lead">グラスワインを3杯以上お召し上がりの方は、グラス代（100ml）がすべて1割引になります。</div>`);
+    COLORS.forEach(col => {
+      const ws = wines.filter(w => w['色'] === col);
+      if (!ws.length) return;
+      const glass = ws.filter(w => w['100ml']), bottle = ws.filter(w => !w['100ml']);
+      const name = { '泡': 'スパークリングワイン', '白': '白ワイン', 'ロゼ': 'ロゼワイン', '赤': '赤ワイン' }[col];
+      [[glass, 'グラスでも'], [bottle, 'ボトルで']].forEach(([list, sub]) => {
+        if (!list.length) return;
+        blocks.push(`<h2>${name}<span>${sub}ご用意しています</span></h2>`);
+        list.forEach(w => {
+          const p = [];
+          if (w['50ml']) p.push(`<span><em>50ml</em>${yen(w['50ml'])}</span>`);
+          if (w['100ml']) p.push(`<span><em>100ml</em>${yen(w['100ml'])}</span>`);
+          if (w['ボトル']) p.push(`<span><em>ボトル</em>${yen(w['ボトル'])}</span>`);
+          blocks.push(`<div class="it"><div class="top"><div class="nm">${esc(w['商品名'])}${w['年'] ? `<small>${esc(w['年'])}</small>` : ''}</div><div class="pr">${p.join('')}</div></div>
+            <div class="sub">${esc(w['産地'])}${w['バッジ'] ? '　［' + esc(w['バッジ']) + '］' : ''}</div>
+            ${withDesc && w['説明'] ? `<div class="desc">${esc(w['説明'])}</div>` : ''}</div>`);
+        });
+      });
+    });
+  } else if (type === 'drink') {
+    title = 'ドリンクメニュー';
+    const glass = wines.filter(w => w['100ml']).map(w => Number(w['100ml']));
+    if (wines.length) {
+      blocks.push(`<h2>ワイン<span>くわしくはワインリストをご覧ください</span></h2>`);
+      blocks.push(`<div class="it"><div class="top"><div class="nm">グラスワイン（100ml）</div><div class="pr"><span>${glass.length ? yen(Math.min(...glass)) + '〜' : ''}</span></div></div>
+        <div class="sub">白・ロゼ・赤 ${wines.filter(w => w['100ml']).length}種類。3杯以上で1割引</div></div>`);
+      const btl = wines.filter(w => w['ボトル']).map(w => Number(w['ボトル']));
+      if (btl.length) blocks.push(`<div class="it"><div class="top"><div class="nm">ボトルワイン</div><div class="pr"><span>${yen(Math.min(...btl))}〜</span></div></div>
+        <div class="sub">全${wines.filter(w => w['ボトル']).length}種類</div></div>`);
+    }
+    KINDS.filter(k => k !== 'ワイン').forEach(k => {
+      const ds = drinks.filter(d => d['種別'] === k); if (!ds.length) return;
+      blocks.push(`<h2>${esc(k)}</h2>`);
+      ds.forEach(d => {
+        const pv = d['単品価格'] ? (/^\d+$/.test(d['単品価格']) ? yen(d['単品価格']) : d['単品価格']) : '';
+        blocks.push(`<div class="it"><div class="top"><div class="nm">${esc(d['商品名'])}</div><div class="pr"><span>${esc(pv)}</span></div></div>
+          ${d['産地'] || d['バッジ'] ? `<div class="sub">${esc(d['産地'])}${d['バッジ'] ? '　［' + esc(d['バッジ']) + '］' : ''}</div>` : ''}
+          ${d['説明'] ? `<div class="desc">${esc(d['説明'])}</div>` : ''}</div>`);
+      });
+    });
+  } else {
+    title = 'ワイン価格表（店内用）';
+    let rows = '';
+    COLORS.forEach(col => wines.filter(w => w['色'] === col).forEach(w => {
+      const c = calc(w['仕入税抜']);
+      const rate = c && w['ボトル'] ? (c.tax / Number(w['ボトル']) * 100).toFixed(1) + '%' : '—';
+      rows += `<tr><td class="c">${col}</td><td class="l">${esc(w['商品名'])}</td><td>${w['仕入税抜'] ? Number(w['仕入税抜']).toLocaleString() : '未'}</td>
+        <td>${c ? c.tax.toLocaleString() : ''}</td><td>${yen(w['50ml'])}</td><td>${yen(w['100ml'])}</td><td>${yen(w['ボトル'])}</td>
+        <td>${w['100ml'] ? yen(three(w['100ml'])) : ''}</td><td>${rate}</td></tr>`;
+    }));
+    blocks.push(`<table class="cost"><thead><tr><th>色</th><th class="l">銘柄</th><th>仕入<br>税抜</th><th>税込<br>原価</th><th>50ml</th><th>100ml</th><th>ボトル</th><th>3杯<br>以上</th><th>原価率</th></tr></thead><tbody>${rows}</tbody></table>`);
+    blocks.push(`<div class="lead">ボトル＝税込原価×2＋1,500円／100ml＝税込原価÷2／50ml＝100mlの半額／3杯以上＝100mlの1割引。原価率はボトルに対する税込原価の割合です。</div>`);
+  }
+
+  const w = window.open('', '_blank');
+  if (!w) return toast('印刷画面が開けませんでした。ポップアップを許可してください', true);
+  w.document.write(printHtml(title, blocks, type === 'cost'));
+  w.document.close();
+}
+
+function printHtml(title, blocks, isTable) {
+  const today = new Date().toLocaleDateString('ja-JP', { year: 'numeric', month: 'long', day: 'numeric' });
+  return `<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${title}｜洋食だいにんぐなかむら</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact;box-sizing:border-box}
+@page{size:210mm 297mm;margin:0}
+html,body{margin:0;padding:0;background:#ddd;font-family:"Zen Kaku Gothic New",sans-serif;color:#000}
+.page{width:210mm;height:297mm;background:#fff;margin:0 auto 6mm;padding:14mm 15mm 12mm;position:relative;overflow:hidden}
+.head{display:flex;align-items:baseline;border-bottom:1.5pt solid #000;padding-bottom:2mm;margin-bottom:4mm}
+.head b{font-size:20px;flex:1;letter-spacing:.05em}
+.head span{font-size:12px;color:#333}
+.foot{position:absolute;left:15mm;right:15mm;bottom:6mm;font-size:11px;color:#333;display:flex;justify-content:space-between}
+.inner{}
+h2{font-size:17px;margin:4mm 0 1.5mm;padding-bottom:1mm;border-bottom:.6pt solid #000;break-after:avoid}
+h2 span{font-size:12px;font-weight:400;margin-left:3mm;color:#333}
+.lead{font-size:13px;line-height:1.7;border:.6pt solid #000;padding:2mm 3mm;margin:2mm 0 3mm}
+.it{padding:1.6mm 0;border-bottom:.4pt dotted #777;break-inside:avoid}
+.top{display:flex;align-items:baseline;gap:4mm}
+.nm{flex:1;font-size:17px;font-weight:700;line-height:1.4}
+.nm small{font-size:13px;font-weight:500;margin-left:2mm}
+.pr{white-space:nowrap;font-size:16px;font-weight:700;text-align:right}
+.pr span{margin-left:3mm}
+.pr em{font-style:normal;font-size:11px;font-weight:500;margin-right:1mm}
+.sub{font-size:13px;color:#222;line-height:1.6}
+.desc{font-size:14px;color:#000;line-height:1.7;margin-top:.5mm}
+table.cost{width:100%;border-collapse:collapse;font-size:12px}
+table.cost th,table.cost td{border:.4pt solid #555;padding:1.2mm 1.4mm;text-align:right;white-space:nowrap}
+table.cost th{font-weight:700;text-align:center;background:none}
+table.cost td.l,table.cost th.l{text-align:left;white-space:normal}
+table.cost td.c{text-align:center}
+table.cost td:nth-child(7){font-weight:700}
+.btn{position:fixed;top:12px;right:12px;background:#000;color:#fff;border:0;border-radius:6px;padding:10px 18px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;z-index:9}
+@media print{.btn{display:none}html,body{background:#fff}.page{margin:0}}
+</style></head><body>
+<button class="btn" onclick="window.print()">印刷する</button>
+<div id="src" style="display:none">${blocks.join('')}</div>
+<div id="out"></div>
+<script>
+(function(){
+  var title=${JSON.stringify(title)}, today=${JSON.stringify(today)}, isTable=${isTable ? 'true' : 'false'};
+  function page(){
+    var p=document.createElement('div');p.className='page';
+    p.innerHTML='<div class="head"><b>'+title+'</b><span>洋食だいにんぐなかむら　'+today+'</span></div><div class="inner"></div><div class="foot"><span>表示価格はすべて税込です</span><span class="no"></span></div>';
+    document.getElementById('out').appendChild(p);return p;
+  }
+  function fits(p){var i=p.querySelector('.inner'),f=p.querySelector('.foot');return i.getBoundingClientRect().bottom<=f.getBoundingClientRect().top-2;}
+  function run(){
+    var src=document.getElementById('src'),nodes=Array.prototype.slice.call(src.children),p=page();
+    if(isTable){
+      var t=nodes.shift(),rows=Array.prototype.slice.call(t.querySelectorAll('tbody tr')),head=t.querySelector('thead').outerHTML;
+      var cur=document.createElement('table');cur.className='cost';cur.innerHTML=head+'<tbody></tbody>';p.querySelector('.inner').appendChild(cur);
+      rows.forEach(function(r){cur.tBodies[0].appendChild(r);if(!fits(p)){cur.tBodies[0].removeChild(r);p=page();cur=document.createElement('table');cur.className='cost';cur.innerHTML=head+'<tbody></tbody>';p.querySelector('.inner').appendChild(cur);cur.tBodies[0].appendChild(r);}});
+    }
+    nodes.forEach(function(n,k){
+      var inner=p.querySelector('.inner');inner.appendChild(n);
+      if(!fits(p)){inner.removeChild(n);
+        var last=inner.lastElementChild;
+        p=page();
+        if(last&&last.tagName==='H2'){p.querySelector('.inner').appendChild(last);} // 見出しだけ取り残さない
+        p.querySelector('.inner').appendChild(n);}
+    });
+    var ps=document.querySelectorAll('.page');
+    for(var i=0;i<ps.length;i++)ps[i].querySelector('.no').textContent=(i+1)+' / '+ps.length;
+  }
+  (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){setTimeout(run,50);});
+})();
+<\/script></body></html>`;
+}
+
+/* ---------- 起動 ---------- */
+start();
+</script>
+</body>
+</html>

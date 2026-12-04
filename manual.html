@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ドリンク台帳 使い方</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --paper:#fff; --ink:#2B2B28; --muted:#5A574E; --line:#DDD8CC; --soft:#F0EDE4; --green:#2F4F3E; --gold:#8C6B2F; --red:#A33A2A; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; background:var(--paper); color:var(--ink);
+    font-family:'Zen Kaku Gothic New','Hiragino Sans','Noto Sans JP',sans-serif; font-size:17px; line-height:1.8; }
+  .wrap { max-width:640px; margin:0 auto; padding:20px 20px 80px; }
+  h1 { font-size:26px; margin:10px 0 4px; }
+  .lead { color:var(--muted); margin:0 0 22px; }
+  h2 { font-size:19px; margin:36px 0 10px; padding-bottom:6px; border-bottom:2px solid var(--ink); }
+  h3 { font-size:17px; margin:22px 0 6px; color:var(--green); }
+  p { margin:0 0 12px; }
+  ol, ul { padding-left:22px; margin:0 0 12px; }
+  li { margin-bottom:7px; }
+  .box { background:var(--soft); border-radius:12px; padding:14px 16px; margin:12px 0 18px; }
+  .box b { color:var(--green); }
+  .box.warn { background:#F6E7E3; }
+  .box.warn b { color:var(--red); }
+  .btn { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:1px 10px; font-size:15px; background:#fff; white-space:nowrap; }
+  .btn.g { background:var(--green); color:#fff; border-color:var(--green); }
+  .chk { display:inline-block; width:22px; height:22px; border:2px solid var(--green); border-radius:6px; background:var(--green); color:#fff; text-align:center; line-height:18px; font-weight:700; font-size:15px; vertical-align:-4px; }
+  .chk.off { background:#fff; }
+  table { border-collapse:collapse; width:100%; margin:8px 0 16px; font-size:15px; }
+  th, td { border-bottom:1px solid var(--line); padding:8px 6px; text-align:left; vertical-align:top; }
+  th { color:var(--muted); font-weight:700; white-space:nowrap; }
+  .toc { background:var(--soft); border-radius:12px; padding:12px 16px 12px 36px; margin:0 0 10px; }
+  .toc li { margin:2px 0; }
+  .who { display:inline-block; font-size:13px; font-weight:700; color:#fff; background:var(--gold); border-radius:4px; padding:0 7px; margin-left:6px; vertical-align:2px; }
+  code { font-family:inherit; background:var(--soft); border-radius:4px; padding:1px 5px; font-size:15px; word-break:break-all; }
+  a { color:var(--green); }
+  .back { display:inline-block; margin-top:30px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>ドリンク台帳 使い方</h1>
+<p class="lead">ワインとドリンク全部の「名前・値段・品切れ」を1か所で管理するアプリです。✓を外すだけでメニューから消え、入荷は写真を撮るだけで取り込めます。</p>
+
+<ol class="toc" start="0">
+  <li><a href="#s0">最初の準備（店主が1回だけ）</a></li>
+  <li><a href="#s1">まず開いたら</a></li>
+  <li><a href="#s2">品切れにする・戻す</a></li>
+  <li><a href="#s3">入荷を写真で取り込む</a></li>
+  <li><a href="#s4">手で登録する・直す</a></li>
+  <li><a href="#s5">メニューを印刷する</a></li>
+  <li><a href="#s6">設定</a></li>
+  <li><a href="#s7">値段の決め方</a></li>
+  <li><a href="#s8">言葉の意味</a></li>
+  <li><a href="#s9">困ったとき</a></li>
+</ol>
+
+<h2 id="s0">0. 最初の準備<span class="who">店主が1回だけ</span></h2>
+<p>スタッフは読み飛ばして「1. まず開いたら」へ。店主は上から順に、A→B→C→D の4つをやってください。パソコンでやるのが楽です。</p>
+
+<h3>A. 台帳を動かす許可を出す</h3>
+<ol>
+  <li>パソコンで次のアドレスを開く<br><code>https://script.google.com/d/1AR37w9TvlmqFh1HSUXDMGLoP2wbOa5K0D9qSRWL56_ETzCn0cM-Pu6DP/edit</code></li>
+  <li>画面の上のほうにある、関数を選ぶ欄で <b>setup</b> を選ぶ</li>
+  <li>その左の <span class="btn">▷ 実行</span> を押す</li>
+  <li>「承認が必要です」と出たら <span class="btn">権限を確認</span> → 店のGoogleアカウントを選ぶ</li>
+  <li>「このアプリは Google で確認されていません」と出たら、左下の <b>詳細</b> → <b>（安全ではないページ）に移動</b> → <span class="btn g">許可</span></li>
+  <li>画面下の「実行ログ」に <b>準備できました。商品 87 品。</b> と出れば完了</li>
+</ol>
+<div class="box">「確認されていません」は、Googleの審査を通していない自作のアプリに必ず出る表示です。作ったのはこの店なので、そのまま進めて大丈夫です。<br>これで、スプレッドシートに今のワイン45種・ドリンク42品が入ります。</div>
+
+<h3>B. 最初の合言葉を決める</h3>
+<ol>
+  <li>スマホでアプリを開く<br><code>https://072204nakamura-dotcom.github.io/nakamura-drink/</code></li>
+  <li>「最初の合言葉を決めてください」と出るので、英数字4〜20文字を入れる</li>
+  <li><span class="btn g">この合言葉に決める</span> を押す</li>
+  <li>商品の一覧が出れば完了</li>
+</ol>
+<div class="box">合言葉は、このアプリを使う人だけが知る言葉です。お客様に見せる画面ではないので、スタッフが覚えやすいもので構いません。</div>
+
+<h3>C. AIの鍵（Gemini APIキー）を取って登録する</h3>
+<p>写真を読み取るのは、GoogleのAI「Gemini」です。使うには「鍵」が要ります。</p>
+<ol>
+  <li>次のアドレスを開く<br><code>https://aistudio.google.com/apikey</code></li>
+  <li>店のGoogleアカウントでログイン（初めてのときは利用規約に同意）</li>
+  <li><span class="btn">APIキーを作成</span>（英語の画面なら <span class="btn">Create API key</span>）を押す</li>
+  <li><b>AIza</b> で始まる長い文字が出るので、コピーする</li>
+  <li>アプリの下の <span class="btn">⚙ 設定</span> → 「AIの鍵（Gemini APIキー）」の欄に貼る</li>
+  <li><span class="btn g">登録する</span> を押す。「✓ 登録済み」になれば完了</li>
+</ol>
+<div class="box warn"><b>鍵は人に教えない</b><br>LINEやメモ帳に貼って残さないでください。鍵はGoogleの中にだけ保存され、スマホには残りません。<br><br>
+<b>お金はかかりません</b><br>お支払い情報を登録しない限り、無料の範囲で動きます。1日に使える回数に上限がありますが、入荷のたびに数枚撮る程度なら足ります。<br><br>
+<b>知っておいてほしいこと</b><br>無料の範囲では、送った写真がGoogleのAIの改善に使われることがあります。ワインのラベルや納品書（仕入値が載っています）を送ることになるので、気になる場合は相談してください。</div>
+
+<h3>D. スタッフに伝える</h3>
+<ol>
+  <li>アプリのアドレス <code>https://072204nakamura-dotcom.github.io/nakamura-drink/</code> と、合言葉をスタッフに伝える</li>
+  <li>スタッフは自分のスマホで開いて、合言葉を入れるだけ。一度入れれば、その端末は覚えています</li>
+</ol>
+
+<h2 id="s1">1. まず開いたら</h2>
+<p>画面の上から順に、こう並んでいます。</p>
+<ul>
+  <li>緑の帯 … 「ドリンク台帳」、読み込んだ時刻（<b>最新 12:34</b> など）、<span class="btn">❓ 使い方</span></li>
+  <li>検索欄（商品名・産地で探す）と <span class="btn">＋ 追加</span></li>
+  <li>種別のボタン … <span class="btn g">すべて</span> <span class="btn">ワイン</span> <span class="btn">ビール</span> など。押すとその種類だけ出ます</li>
+  <li><b>品切れも表示</b>／<b>終売も表示</b> のチェック</li>
+  <li>商品の一覧 … ワインは色ごと（泡・白・ロゼ・赤）、ほかは種類ごとにまとまっています</li>
+</ul>
+<p>いちばん下に4つのタブがあります。</p>
+<table>
+  <tr><th>📋 一覧</th><td>全商品の確認、品切れの切り替え、編集</td></tr>
+  <tr><th>📷 入荷</th><td>写真で取り込む、手で登録する</td></tr>
+  <tr><th>🖨 印刷</th><td>ワインリスト・ドリンクメニュー・店内用価格表を出す</td></tr>
+  <tr><th>⚙ 設定</th><td>AIの鍵、合言葉、値段の決め方、スプレッドシート</td></tr>
+</table>
+<div class="box">スマホは「ホーム画面に追加」しておくとアプリのように開けます。<br>iPhone：共有ボタン → ホーム画面に追加／Android：メニュー（⋮）→ ホーム画面に追加</div>
+
+<h2 id="s2">2. 品切れにする・戻す</h2>
+<p>いちばんよく使う操作です。</p>
+<ol>
+  <li><span class="btn">📋 一覧</span> を開く</li>
+  <li>品切れの商品の左にある <span class="chk">✓</span> を押す</li>
+  <li>✓が消えて <span class="chk off"></span> になり、行が灰色・取り消し線になります。これで「品切れ」</li>
+</ol>
+<p>また入ったら、もう一度 <span class="chk off"></span> を押せば <span class="chk">✓</span> に戻ります（販売中）。押した瞬間に保存されるので、保存ボタンはありません。</p>
+<div class="box"><b>✓が付いている＝メニューに載る</b><br>印刷するメニューには、✓が付いている商品だけが出ます。品切れを外したら、次に印刷するメニューから自動で消えます。</div>
+
+<h2 id="s3">3. 入荷を写真で取り込む</h2>
+<ol>
+  <li><span class="btn">📷 入荷</span> を開く</li>
+  <li>どちらかを押してカメラで撮る
+    <ul>
+      <li><span class="btn">🍷 ラベルを撮る</span> … ボトル1本のラベル</li>
+      <li><span class="btn">📄 納品書を撮る</span> … 納品書・見積書・請求書を1枚まるごと</li>
+    </ul></li>
+  <li>「AIが読み取っています…（10〜30秒）」と出るので待つ</li>
+  <li>「読み取り結果」に、読めた商品が1件ずつ並びます</li>
+  <li>1件ずつ中身を見て、ボタンを押します</li>
+</ol>
+
+<h3>すでに登録してある商品だったとき</h3>
+<p>「登録済みの○○と同じ商品のようです」と出て、仕入値が変わっていれば前と今の金額が並びます。</p>
+<table>
+  <tr><th>仕入と値段を更新</th><td>仕入値を新しくし、ボトル・グラスの値段も式どおりに付け直します</td></tr>
+  <tr><th>仕入だけ更新</th><td>仕入値だけ新しくし、お客様向けの値段はそのまま</td></tr>
+  <tr><th>販売中に戻す</th><td>品切れにしていた商品がまた入ったとき</td></tr>
+  <tr><th>別の商品として登録</th><td>名前が似ているだけで、実は違う商品のとき</td></tr>
+  <tr><th>何もしない</th><td>そのまま</td></tr>
+</table>
+
+<h3>まだ登録していない商品だったとき</h3>
+<p>「まだ登録されていない商品です」と出ます。<span class="btn g">内容を確かめて登録</span> を押すと、読み取った内容が入った編集画面が開きます。間違いを直し、色・紹介文を足して <span class="btn g">保存する</span>。</p>
+<div class="box"><b>撮り方のコツ</b><br>明るいところで、文字がはっきり写るように正面から。納品書は1枚が画面いっぱいに入るように。<br>AIは読み間違えることがあります。特に<b>金額と年（ヴィンテージ）は必ず目で確かめて</b>から保存してください。</div>
+
+<h2 id="s4">4. 手で登録する・直す</h2>
+<h3>新しく登録する</h3>
+<p>一覧の <span class="btn">＋ 追加</span>、または入荷の <span class="btn">＋ 新しい商品を手で登録</span> を押します。上から順に埋めます。</p>
+<table>
+  <tr><th>種別</th><td>ワイン／スパークリング／ビール／日本酒 など。<b>泡のワインは「ワイン」を選んで色を「泡」</b>にします</td></tr>
+  <tr><th>色</th><td>泡・白・ロゼ・赤（ワインのときだけ）</td></tr>
+  <tr><th>商品名</th><td>お客様用メニューにそのまま出る名前</td></tr>
+  <tr><th>年／容量など</th><td>ワインはヴィンテージ。それ以外は「720ml」などのメモに</td></tr>
+  <tr><th>産地／銘柄・メーカー</th><td>ワインは「フランス・ボルドー」など。それ以外はメーカー名など</td></tr>
+  <tr><th>紹介文</th><td>お客様用メニューに載ります。事実として確かめられることだけを書いてください</td></tr>
+  <tr><th>目印</th><td>期間限定・ボトルのみ・ノンカフェイン など。メニューに［ ］で小さく出ます</td></tr>
+  <tr><th>仕入値（税抜・1本）</th><td>ワインのとき。入れて <span class="btn g">計算する</span> を押すと、式どおりの値段が下の欄に入ります</td></tr>
+  <tr><th>グラスで出す／ボトルで出す</th><td>売り方にチェック。グラスを外すと50ml・100mlの欄が空になります</td></tr>
+  <tr><th>グラス50ml／100ml／ボトル</th><td>お客様に出す値段（税込）。計算した値段を手で直してもOK</td></tr>
+  <tr><th>値段</th><td>ワイン以外のとき。「600」でも「¥1,200〜」でも書けます</td></tr>
+  <tr><th>状態</th><td>販売中／品切れ／終売</td></tr>
+</table>
+<p>最後に <span class="btn g">保存する</span>。すぐ一覧に反映され、スプレッドシートにも保存されます。</p>
+
+<h3>直す</h3>
+<p>一覧の行の右にある <span class="btn">編集</span> を押すと、同じ画面が開きます。直して <span class="btn g">保存する</span>。</p>
+<div class="box"><b>もう扱わない商品は「終売」に</b><br>消すかわりに、状態を「終売」にして保存します。一覧から隠れ、メニューにも出ません。また扱うときは「終売も表示」にチェックを入れて探し、販売中に戻せます。</div>
+
+<h2 id="s5">5. メニューを印刷する</h2>
+<ol>
+  <li><span class="btn">🖨 印刷</span> を開く</li>
+  <li>出したいものを押す
+    <ul>
+      <li><b>ワインリスト</b> … お客様用。色ごとに、グラスで出すもの→ボトルだけのもの、の順</li>
+      <li><b>ドリンクメニュー</b> … お客様用。ワイン以外の全部（ワインは値段の目安だけ）</li>
+      <li><b>ワイン価格表（店内用）</b> … 仕入値・原価率入り。<b>お客様に見せない</b></li>
+    </ul></li>
+  <li>新しい画面に印刷用のページが開くので、右上の <span class="btn">印刷する</span></li>
+  <li>用紙サイズ <b>A4</b>、倍率 <b>100%</b>（「用紙に合わせる」は選ばない）で印刷</li>
+</ol>
+<div class="box">すべて<b>白黒</b>です。インクを節約できます。<br>印刷はパソコンのEdgeがおすすめです。スマホでは中身の確認だけにしてください。<br>ワインの紹介文を省くと枚数が減ります（「ワインの紹介文も載せる」のチェックを外す）。</div>
+
+<h2 id="s6">6. 設定</h2>
+<table>
+  <tr><th>AIの鍵</th><td>写真の読み取りに使う鍵。「✓ 登録済み」なら使えます。取り方は「0. 最初の準備」のC</td></tr>
+  <tr><th>合言葉</th><td>新しい合言葉を入れて <span class="btn g">合言葉を変える</span>。<b>ほかのスタッフは入り直しになる</b>ので、変えたら伝えてください</td></tr>
+  <tr><th>この端末から外す</th><td>この端末から合言葉を消します。スマホを手放すとき、店の共用端末から外すときに</td></tr>
+  <tr><th>値段の決め方</th><td>下の「7. 値段の決め方」と同じ内容</td></tr>
+  <tr><th>スプレッドシートを開く</th><td>もとのデータを直接見られます（店主向け）</td></tr>
+  <tr><th>読み込み直す</th><td>ほかの人が直した内容を取り込みます</td></tr>
+</table>
+
+<h2 id="s7">7. 値段の決め方</h2>
+<p>ワインの値段は、すべて次の式で決めています。仕入値を入れて <span class="btn g">計算する</span> を押すと、この式どおりに入ります。</p>
+<table>
+  <tr><th>税込原価</th><td>仕入（税抜）×1.1</td></tr>
+  <tr><th>ボトル</th><td>税込原価×2＋1,500円（10円単位で四捨五入）</td></tr>
+  <tr><th>グラス100ml</th><td>税込原価÷2（10円単位で切り上げ）</td></tr>
+  <tr><th>グラス50ml</th><td>100mlの半額（10円単位で切り上げ）</td></tr>
+  <tr><th>3杯以上</th><td>100mlの1割引（10円単位で四捨五入）</td></tr>
+</table>
+<p>例：仕入1,800円 → 税込原価1,980円 → ボトル5,460円。</p>
+<div class="box">一覧に青い札で「ボトル計算¥○○」と出ている商品は、今の値段が式と違うものです。以前の値段を据え置いているなど、わけがあって違う場合もあるので、自動では直しません。直すときは編集画面で。</div>
+
+<h2 id="s8">8. 言葉の意味</h2>
+<table>
+  <tr><th>販売中</th><td>✓が付いている状態。メニューに載ります</td></tr>
+  <tr><th>品切れ</th><td>一時的に切らしている。メニューから外れ、一覧では灰色。また入ったら✓で戻す</td></tr>
+  <tr><th>終売</th><td>もう扱わない。一覧からも隠れます（「終売も表示」で見られる）</td></tr>
+  <tr><th>仕入値未入力</th><td>黄色い札。仕入値がまだ入っていないワイン。店内用価格表の原価率が出ません</td></tr>
+  <tr><th>目印</th><td>商品名の下の小さな札（期間限定・ボトルのみ など）</td></tr>
+  <tr><th>合言葉</th><td>この台帳を使う人だけが知る言葉。スタッフで共通です</td></tr>
+  <tr><th>AIの鍵</th><td>Googleの写真読み取りAI（Gemini）を使うための文字列</td></tr>
+</table>
+
+<h2 id="s9">9. 困ったとき</h2>
+<table>
+  <tr><th>「データを読み込めませんでした」</th><td>電波を確かめて、⚙ 設定 → <span class="btn">読み込み直す</span>。最初の準備の「A」がまだなら、先に済ませてください</td></tr>
+  <tr><th>「合言葉が違います」</th><td>店主が合言葉を変えたかもしれません。新しい合言葉を聞いてください</td></tr>
+  <tr><th>「先に「設定」でAIの鍵を登録してください」</th><td>最初の準備の「C」をやってください</td></tr>
+  <tr><th>「APIキーを確認してください」</th><td>鍵が間違っているか、消されています。AI Studioで鍵を作り直して、⚙ 設定 から登録し直す</td></tr>
+  <tr><th>「今日の無料の回数を使い切ったかもしれません」</th><td>無料の回数の上限です。時間をおくか、翌日にもう一度。急ぐときは手で登録</td></tr>
+  <tr><th>「AIの型番が古い可能性があります」</th><td>GoogleがAIを新しくしたときに出ます。店主からクロちゃんに伝えてください</td></tr>
+  <tr><th>「時間がかかりすぎました」</th><td>電波の良いところで撮り直す。続くときは手で登録</td></tr>
+  <tr><th>「写真を開けません（HEIC形式…）」</th><td>iPhoneの「設定」→「カメラ」→「フォーマット」→「互換性優先」にしてから撮り直す</td></tr>
+  <tr><th>読み取った名前や金額が違う</th><td>AIの読み間違いです。編集画面で直してから保存してください</td></tr>
+  <tr><th>同じ商品なのに「まだ登録されていない」と出る</th><td>表記の違いで見つけられなかったものです。<span class="btn">何もしない</span> を押し、一覧から探して <span class="btn">編集</span> で仕入値を直してください</td></tr>
+  <tr><th>「印刷画面が開けませんでした」</th><td>ブラウザがポップアップを止めています。アドレス欄の横に出るマークから「許可」を選んで、もう一度</td></tr>
+  <tr><th>ほかの人が直した内容が出てこない</th><td>⚙ 設定 → <span class="btn">読み込み直す</span></td></tr>
+  <tr><th>画面が古いまま</th><td>ブラウザの更新ボタンを長押しして再読み込み（パソコンは Ctrl＋Shift＋R）</td></tr>
+</table>
+<p>使いにくいところや「こうなったら便利」は、店主に伝えてください。小さなことでも大歓迎です。</p>
+
+<a class="back" href="index.html">← ドリンク台帳に戻る</a>
+</div>
+</body>
+</html>
