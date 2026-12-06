@@ -200,12 +200,7 @@ function admin_(d) {
     return v ? { ok: true, done: true, result: JSON.parse(v) } : { ok: true, done: false };
   }
 
-  if (d.op === 'setKey') {
-    const k = String(d.key || '').trim();
-    if (!/^[A-Za-z0-9_\-]{20,80}$/.test(k)) return { ok: false, error: 'APIキーの形が違います。コピーし直してください' };
-    setProp_('GEMINI_API_KEY', k);
-    return { ok: true };
-  }
+  if (d.op === 'setKey') return setKey_(d.key);
 
   if (d.op === 'changePass') {
     const np = clean_(d.newPass, 20);
@@ -282,6 +277,54 @@ function save_(it) {
     writeRow_(sheet_().getLastRow() + 1, values);
   }
   return { ok: true, id: id, item: v };
+}
+
+/* ---------- AIの鍵の登録 ---------- */
+// 鍵の「形」は Google が変えることがあるので、形では判断しない。
+// 実際に Gemini に1回たずねて、使えた鍵だけを保存する。
+function setKey_(raw) {
+  // 前後や途中の空白・改行・見えない文字は取り除く
+  const k = String(raw || '').replace(/[\s​-‍﻿　]/g, '');
+  if (!k) return { ok: false, error: '何も貼り付けられていません。もう一度コピーしてから貼り付けてください' };
+  if (/[^\x21-\x7E]/.test(k)) {
+    return { ok: false, error: '貼り付けたものに日本語などが混ざっています。鍵ではない文字がコピーされたようです。AI Studio の鍵の行のコピーボタンを押し直してください' };
+  }
+  if (k.length < 20) {
+    return { ok: false, error: '貼り付けたものが短すぎます（' + k.length + '文字）。鍵の一部しかコピーされていないようです' };
+  }
+  if (k.length > 300) return { ok: false, error: '貼り付けたものが長すぎます（' + k.length + '文字）。鍵だけをコピーしてください' };
+
+  const model = prop_('GEMINI_MODEL') || 'gemini-2.5-flash';
+  let code = 0;
+  let body = '';
+  try {
+    const r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model, {
+      method: 'get',
+      headers: { 'x-goog-api-key': k },
+      muteHttpExceptions: true
+    });
+    code = r.getResponseCode();
+    body = r.getContentText().slice(0, 500);
+  } catch (err) {
+    return { ok: false, error: 'Google に確かめに行けませんでした。少し待ってからもう一度押してください' };
+  }
+
+  if (code === 200 || code === 429) {
+    setProp_('GEMINI_API_KEY', k);
+    return { ok: true };
+  }
+  if (code === 404) {
+    // 鍵は通ったが型番が古い。鍵は保存して、型番のことを伝える
+    setProp_('GEMINI_API_KEY', k);
+    return { ok: true, warn: 'AIの型番（' + model + '）が見つかりませんでした。写真の読み取りで失敗したらクロちゃんに伝えてください' };
+  }
+  if (code === 400 && /API_KEY_INVALID|API key not valid/i.test(body)) {
+    return { ok: false, error: 'Google がこの鍵を受け付けませんでした。コピーし直すか、AI Studio で新しい鍵を作ってください' };
+  }
+  if (code === 403) {
+    return { ok: false, error: 'この鍵では Gemini が使えない設定になっています（403）。AI Studio で「API キーを作成」から新しい鍵を作ってください' };
+  }
+  return { ok: false, error: '鍵を確かめられませんでした（' + code + '）。クロちゃんに伝えてください' };
 }
 
 /* ---------- 写真を読み取る（Google Gemini） ---------- */

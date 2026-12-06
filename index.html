@@ -241,7 +241,7 @@ body.sheet-on #mask{display:block}
     <div class="card">
       <h2>AIの鍵（Gemini APIキー）</h2>
       <p id="key-state" class="note">確認中…</p>
-      <div class="f"><input type="text" id="key-in" placeholder="AIza… で始まる文字を貼りつけ" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+      <div class="f"><input type="text" id="key-in" placeholder="AI Studio でコピーした鍵を貼りつけ" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
       <button class="btn fill" id="btn-key">登録する</button>
       <p class="note" style="margin-top:10px">鍵の取り方は「❓ 使い方」の「最初の準備」に書いてあります。鍵はGoogleの中にだけ保存され、このスマホには残りません。</p>
     </div>
@@ -865,7 +865,7 @@ $('#btn-key').onclick = async () => {
     const r = await admin({ op: 'setKey', key });
     if (!r.ok) throw new Error(r.error);
     HAS_KEY = true; showKeyState(); $('#key-in').value = '';
-    toast('AIの鍵を登録しました');
+    toast(r.warn ? 'AIの鍵を登録しました。' + r.warn : 'AIの鍵を登録しました');
   } catch (e) { toast(e.message, true); }
 };
 $('#btn-pass').onclick = async () => {
