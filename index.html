@@ -1156,7 +1156,8 @@ table.cost td:nth-child(7){font-weight:700}
   var title=${JSON.stringify(title)}, en=${JSON.stringify(en)}, today=${JSON.stringify(today)}, isTable=${isTable ? 'true' : 'false'}, fill=${fill ? 'true' : 'false'};
   function page(){
     var p=document.createElement('div');p.className='page';
-    p.innerHTML='<div class="head"><span class="shop">洋食だいにんぐ なかむら</span><b>'+title+'</b>'+(en?'<i>'+en+'</i>':'')+'<div class="orn"><span></span></div></div>'
+    var first=!document.querySelector('#out .page'); // 大きな題は1ページ目だけ
+    p.innerHTML=(first?'<div class="head"><span class="shop">洋食だいにんぐ なかむら</span><b>'+title+'</b>'+(en?'<i>'+en+'</i>':'')+'<div class="orn"><span></span></div></div>':'')
       +'<div class="inner"></div><div class="foot"><span>'+today+'</span><span class="mid">表示価格はすべて税込です</span><span class="no"></span></div>';
     document.getElementById('out').appendChild(p);return p;
   }
