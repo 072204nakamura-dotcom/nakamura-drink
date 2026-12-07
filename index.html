@@ -357,6 +357,8 @@ body.sheet-on #mask{display:block}
 const GAS = 'https://script.google.com/macros/s/AKfycbwuqvXcvehQIvERZVmFNhszbCGkwOgvcuosvfRymFGEHWUkF_A2-TCpfgUGphATIsO8/exec';
 const KINDS = ['ワイン','スパークリング','ビール','日本酒','焼酎','カクテル','ノンアルコール','ソフトドリンク','珈琲・お茶','その他'];
 const COLORS = ['泡','白','ロゼ','赤'];
+// ドリンクメニューの印刷：1ページにまとめる種類の組み合わせ（上から順にページになる）
+const DRINK_PAGES = [['ビール','カクテル'], ['日本酒','焼酎'], ['ノンアルコール'], ['ソフトドリンク'], ['珈琲・お茶']];
 
 let ITEMS = [];          // 全商品
 let PASS = '';           // 合言葉（この端末に覚えておく）
@@ -1047,7 +1049,7 @@ function printOut(type) {
       if (btl.length) blocks.push(`<div class="it"><div class="top"><div class="nm">ボトルワイン</div><div class="pr"><span>${yen(Math.min(...btl))}〜</span></div></div>
         <div class="sub">全${wines.filter(w => w['ボトル']).length}種類</div></div>`);
     }
-    KINDS.filter(k => k !== 'ワイン').forEach(k => {
+    const kindBlock = k => {
       const ds = drinks.filter(d => d['種別'] === k); if (!ds.length) return;
       blocks.push(`<h2>${esc(k)}</h2>`);
       ds.forEach(d => {
@@ -1056,6 +1058,14 @@ function printOut(type) {
           ${d['産地'] || d['バッジ'] ? `<div class="sub">${esc(d['産地'])}${d['バッジ'] ? '　［' + esc(d['バッジ']) + '］' : ''}</div>` : ''}
           ${d['説明'] ? `<div class="desc">${esc(d['説明'])}</div>` : ''}</div>`);
       });
+    };
+    // 1ページ目はワインの目安とスパークリング。そのあとは、この組み合わせで1ページずつ
+    kindBlock('スパークリング');
+    const used = ['ワイン', 'スパークリング'];
+    DRINK_PAGES.concat([KINDS.filter(k => !used.includes(k) && !DRINK_PAGES.flat().includes(k))]).forEach(ks => {
+      if (!ks.some(k => drinks.some(d => d['種別'] === k))) return;
+      blocks.push('<div class="pb"></div>');
+      ks.forEach(kindBlock);
     });
   } else {
     title = 'ワイン価格表（店内用）';
@@ -1134,6 +1144,10 @@ table.cost td:nth-child(7){font-weight:700}
     }
     var lastHead=null;
     nodes.forEach(function(n,k){
+      if(n.className==='pb'){ // ここで必ず次のページへ（空のページは作らない）
+        if(p.querySelector('.inner').children.length)p=page();
+        lastHead=null;return;
+      }
       var inner=p.querySelector('.inner');inner.appendChild(n);
       if(!fits(p)){inner.removeChild(n);
         var last=inner.lastElementChild;
