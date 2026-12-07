@@ -47,6 +47,20 @@ nav button.on .i{transform:scale(1.08)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .chip{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:18px;padding:6px 13px;font-size:14px;font-weight:500}
 .chip.on{background:var(--green);border-color:var(--green);color:#fff}
+.tools .btn{white-space:nowrap}
+/* ── 並べ替え ── */
+body.sorting .tools,body.sorting .showopt{display:none}
+.sortbar{position:sticky;z-index:15;background:#FFF8E6;border:2px solid var(--gold);border-radius:12px;
+  padding:10px 12px;margin:0 0 10px;font-size:15px;line-height:1.6}
+.sortbar b{color:var(--gold)}
+.sortbar .sbtns{display:flex;gap:8px;margin-top:8px}
+.sortbar .sbtns .btn{flex:1;padding:10px 0;font-size:16px}
+.row.sort{align-items:center}
+.mv{display:flex;gap:6px;flex:0 0 auto}
+.mv button{width:46px;height:42px;border:1px solid var(--green);background:#fff;color:var(--green);
+  border-radius:9px;font-size:20px;font-weight:700;line-height:1}
+.mv button:disabled{border-color:var(--line);color:#C9C3B5;background:#FAF9F6}
+.row.moved{background:#FFF8E6;border-color:var(--gold)}
 .showopt{display:flex;gap:14px;font-size:14px;color:var(--sub);margin:2px 2px 10px;flex-wrap:wrap}
 .showopt label{display:flex;align-items:center;gap:5px}
 .showopt input{width:18px;height:18px}
@@ -189,6 +203,8 @@ body.sheet-on #mask{display:block}
     <div class="tools">
       <input type="search" id="q" placeholder="商品名・産地で探す">
       <button class="btn" id="btn-add">＋ 追加</button>
+      <button class="btn plain" id="btn-latest">↻ 最新にする</button>
+      <button class="btn plain" id="btn-sort">⇅ 並べ替え</button>
     </div>
     <div class="chips" id="chips"></div>
     <div class="showopt">
@@ -347,6 +363,9 @@ let PASS = '';           // 合言葉（この端末に覚えておく）
 let HAS_KEY = false;     // AIの鍵があるか
 let FILTER = 'すべて';
 let EDIT = null;         // 編集中の商品
+let SORTING = false;     // 並べ替え中か
+let WORK = [];           // 並べ替え中の順番（全商品）
+let LAST_LOAD = 0;       // 最後に読み込んだ時刻
 
 /* ---------- 小さな道具 ---------- */
 const $ = s => document.querySelector(s);
@@ -396,7 +415,7 @@ async function start() {
     await reload();
   } catch (e) {
     syncMark('つながりません');
-    $('#list').innerHTML = '<div class="empty">データを読み込めませんでした。電波を確かめて、上の「読み込み直す」を試してください。<br><small>' + esc(e.message) + '</small></div>';
+    $('#list').innerHTML = '<div class="empty">データを読み込めませんでした。電波を確かめて、上の「↻ 最新にする」を押してください。<br><small>' + esc(e.message) + '</small></div>';
   }
 }
 
@@ -411,10 +430,11 @@ async function reload() {
     throw new Error(r.error || '読み込めません');
   }
   ITEMS = r.items;
+  LAST_LOAD = Date.now();
   const c = await admin({ op: 'check' });
   HAS_KEY = !!(c && c.hasKey);
   showKeyState();
-  syncMark('最新 ' + (r.at || '').slice(11));
+  syncMark('最新 ' + (r.at || '').slice(11, 16));
   renderChips(); renderList();
 }
 
@@ -507,6 +527,7 @@ function diffNote(i) {
 }
 
 function renderList() {
+  if (SORTING) return renderSortList();
   const q = $('#q').value.trim().toLowerCase();
   const showOut = $('#show-out').checked, showGone = $('#show-gone').checked;
   const list = sorted(ITEMS).filter(i => {
@@ -553,6 +574,99 @@ function renderList() {
 }
 ['#q', '#show-out', '#show-gone'].forEach(s => $(s).addEventListener('input', renderList));
 
+// ほかの人が先に直していたとき：最新の内容に入れ替える
+function takeLatest(item) {
+  const i = ITEMS.findIndex(x => x.ID === item.ID);
+  if (i >= 0) ITEMS[i] = item; else ITEMS.push(item);
+  renderChips(); renderList();
+}
+
+/* ---------- 最新にする（ほかの人の変更を取り込む） ---------- */
+$('#btn-latest').onclick = async () => {
+  if (!PASS) return;
+  try { await reload(); toast('最新にしました'); }
+  catch (e) { syncMark('つながりません'); toast('読み込めませんでした：' + e.message, true); }
+};
+// 別のアプリから戻ってきたら、30秒以上たっていれば自動で最新にする（編集中・並べ替え中は除く）
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible' || !PASS || SORTING || EDIT) return;
+  if (Date.now() - LAST_LOAD < 30000) return;
+  reload().catch(() => syncMark('つながりません'));
+});
+
+/* ---------- 並べ替え ---------- */
+// 同じ仲間（ワインは色ごと、それ以外は種別ごと）の中で ▲▼ で動かす。終売は動かさない
+$('#btn-sort').onclick = async () => {
+  if (!PASS) return;
+  try { await reload(); } catch (e) { return toast('読み込めませんでした：' + e.message, true); }
+  SORTING = true; WORK = sorted(ITEMS);
+  document.body.classList.add('sorting');
+  renderList();
+  window.scrollTo(0, 0);
+};
+function sortVisible(i) { return i['状態'] !== '終売'; }
+function neighbor(idx, dir) {
+  const g = groupName(WORK[idx]);
+  for (let j = idx + dir; j >= 0 && j < WORK.length; j += dir) {
+    if (groupName(WORK[j]) !== g) return -1;
+    if (sortVisible(WORK[j])) return j;
+  }
+  return -1;
+}
+function renderSortList() {
+  const list = WORK.filter(i => sortVisible(i) && (FILTER === 'すべて' || i['種別'] === FILTER));
+  $('#count').textContent = '並べ替え中';
+  let html = `<div class="sortbar" id="sortbar"><b>並べ替え中</b>　▲▼で動かして、最後に「完了」を押してください。
+    同じ種類の中で動きます。印刷するメニューもこの順番になります。
+    <div class="sbtns"><button class="btn fill" id="sort-done">完了</button><button class="btn plain" id="sort-cancel">やめる</button></div></div>`;
+  let g = '';
+  list.forEach(i => {
+    const gn = groupName(i);
+    if (gn !== g) { g = gn; html += `<div class="group">${esc(gn)}</div>`; }
+    const idx = WORK.indexOf(i);
+    html += `<div class="row sort${i['状態'] === '品切れ' ? ' out' : ''}" data-id="${esc(i.ID)}">
+      <div class="body"><div class="nm">${esc(i['商品名'])}${i['年'] ? '<span class="yr">' + esc(i['年']) + '</span>' : ''}</div>
+        ${i['状態'] === '品切れ' ? '<span class="tag soldout">品切れ</span>' : ''}</div>
+      <div class="mv"><button data-id="${esc(i.ID)}" data-d="-1" aria-label="上へ"${neighbor(idx, -1) < 0 ? ' disabled' : ''}>▲</button>
+        <button data-id="${esc(i.ID)}" data-d="1" aria-label="下へ"${neighbor(idx, 1) < 0 ? ' disabled' : ''}>▼</button></div>
+    </div>`;
+  });
+  $('#list').innerHTML = html;
+  $('#sortbar').style.top = ($('header').offsetHeight + 6) + 'px';
+  $$('#list .mv button').forEach(b => b.onclick = () => moveItem(b.dataset.id, Number(b.dataset.d)));
+  $('#sort-done').onclick = saveOrder;
+  $('#sort-cancel').onclick = endSort;
+}
+function moveItem(id, dir) {
+  const idx = WORK.findIndex(x => x.ID === id);
+  const j = neighbor(idx, dir); if (idx < 0 || j < 0) return;
+  const rowOf = () => $('#list .row[data-id="' + CSS.escape(id) + '"]');
+  const before = rowOf().getBoundingClientRect().top;
+  [WORK[idx], WORK[j]] = [WORK[j], WORK[idx]];
+  renderSortList();
+  const row = rowOf();
+  row.classList.add('moved');
+  window.scrollBy(0, row.getBoundingClientRect().top - before); // 押した行が指の下に残るように
+}
+async function saveOrder() {
+  const b = $('#sort-done'); b.disabled = true; b.textContent = '保存中…';
+  try {
+    const r = await admin({ op: 'order', ids: WORK.map(i => i.ID) });
+    if (!r.ok) throw new Error(r.error);
+    WORK.forEach((it, k) => { it['並び順'] = String(k + 1); });
+    endSort();
+    toast('順番を保存しました');
+  } catch (e) {
+    b.disabled = false; b.textContent = '完了';
+    toast('保存できませんでした：' + e.message, true);
+  }
+}
+function endSort() {
+  SORTING = false; WORK = [];
+  document.body.classList.remove('sorting');
+  renderList();
+}
+
 // ✓をタップ：販売中⇔品切れ（終売はいったん販売中に戻す）
 async function toggle(btn) {
   const it = ITEMS.find(x => x.ID === btn.dataset.id); if (!it) return;
@@ -562,6 +676,7 @@ async function toggle(btn) {
   try {
     const r = await admin({ op: 'state', id: it.ID, state: next });
     if (!r.ok) throw new Error(r.error);
+    if (r.at) it['更新日時'] = r.at;
     toast(it['商品名'] + '：' + next);
   } catch (e) {
     it['状態'] = prev; renderList();
@@ -667,7 +782,10 @@ $('#btn-save').onclick = async () => {
   $('#btn-save').disabled = true; $('#btn-save').textContent = '保存中…';
   try {
     const r = await admin({ op: 'save', item: it });
-    if (!r.ok) throw new Error(r.error);
+    if (!r.ok) {
+      if (r.code === 'conflict' && r.item) { takeLatest(r.item); closeSheet(); }
+      throw new Error(r.error);
+    }
     const i = ITEMS.findIndex(x => x.ID === r.id);
     if (i >= 0) ITEMS[i] = r.item; else ITEMS.push(r.item);
     renderChips(); renderList();
@@ -843,7 +961,10 @@ async function candAct(act, k) {
   if (!it['写真'] && c._photo) it['写真'] = c._photo;
   try {
     const r = await admin({ op: 'save', item: it });
-    if (!r.ok) throw new Error(r.error);
+    if (!r.ok) {
+      if (r.code === 'conflict' && r.item) { takeLatest(r.item); c._match = r.item; }
+      throw new Error(r.error);
+    }
     const i = ITEMS.findIndex(x => x.ID === r.id); if (i >= 0) ITEMS[i] = r.item;
     renderList();
     markCand(k, { cost: '仕入値を更新しました', price: '仕入値と値段を更新しました', back: '販売中に戻しました' }[act]);

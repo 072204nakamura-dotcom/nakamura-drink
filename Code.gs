@@ -32,7 +32,8 @@ function setProp_(k, v) { PropertiesService.getScriptProperties().setProperty(k,
 function out_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
-function now_() { return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm'); }
+// 秒まで持つ（ほかの人の変更との食い違いを見分けるため）
+function now_() { return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm:ss'); }
 // 先頭の = + - @ を外す（シートで式として動かないように）
 function clean_(s, max) {
   return String(s === null || s === undefined ? '' : s).trim().replace(/^[=+\-@]+/, '').slice(0, max || 100);
@@ -174,9 +175,10 @@ function admin_(d) {
       const r = find_(d.id);
       if (!r) return { ok: false, error: '見つかりません' };
       const sh = sheet_();
+      const at = now_();
       sh.getRange(r._row, HEAD.indexOf('状態') + 1).setNumberFormat('@').setValue(d.state);
-      sh.getRange(r._row, HEAD.indexOf('更新日時') + 1).setNumberFormat('@').setValue(now_());
-      return { ok: true, id: r.ID, state: d.state };
+      sh.getRange(r._row, HEAD.indexOf('更新日時') + 1).setNumberFormat('@').setValue(at);
+      return { ok: true, id: r.ID, state: d.state, at: at };
     });
   }
 
@@ -236,6 +238,13 @@ function save_(it) {
   const all = rows_();
   let r = it.ID ? all.filter(function (x) { return x.ID === String(it.ID); })[0] : null;
   if (it.ID && !r) return { ok: false, error: '見つかりません（' + it.ID + '）' };
+  // 画面を開いたあとに、ほかの人が同じ商品を直していたら上書きしない
+  if (r && it['更新日時'] && r['更新日時'] && String(it['更新日時']) !== r['更新日時']) {
+    return {
+      ok: false, code: 'conflict', item: toItem_(r, true),
+      error: 'ほかの人が先にこの商品を直していました（' + r['更新日時'] + '）。最新の内容に入れ替えたので、もう一度直してください'
+    };
+  }
 
   let id = r ? r.ID : '';
   if (!id) {
