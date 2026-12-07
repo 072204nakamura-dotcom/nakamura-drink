@@ -1083,11 +1083,11 @@ function printOut(type) {
 
   const w = window.open('', '_blank');
   if (!w) return toast('印刷画面が開けませんでした。ポップアップを許可してください', true);
-  w.document.write(printHtml(title, blocks, type === 'cost'));
+  w.document.write(printHtml(title, blocks, type === 'cost', type === 'drink'));
   w.document.close();
 }
 
-function printHtml(title, blocks, isTable) {
+function printHtml(title, blocks, isTable, fill) {
   const today = new Date().toLocaleDateString('ja-JP', { year: 'numeric', month: 'long', day: 'numeric' });
   return `<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title}｜洋食だいにんぐなかむら</title>
@@ -1102,18 +1102,20 @@ html,body{margin:0;padding:0;background:#ddd;font-family:"Zen Kaku Gothic New",s
 .head span{font-size:12px;color:#333}
 .foot{position:absolute;left:15mm;right:15mm;bottom:6mm;font-size:11px;color:#333;display:flex;justify-content:space-between}
 .inner{}
-h2{font-size:17px;margin:4mm 0 1.5mm;padding-bottom:1mm;border-bottom:.6pt solid #000;break-after:avoid}
-h2 span{font-size:12px;font-weight:400;margin-left:3mm;color:#333}
+/* --k：文字の倍率（全ページ共通）、--g：品目の間の余白（ページごと）。ドリンクメニューで紙いっぱいに使うため */
+h2{font-size:calc(17px * var(--k,1));margin:calc(4mm + var(--g,0px)) 0 1.5mm;padding-bottom:1mm;border-bottom:.6pt solid #000;break-after:avoid}
+.inner>h2:first-child{margin-top:0}
+h2 span{font-size:calc(12px * var(--k,1));font-weight:400;margin-left:3mm;color:#333}
 .lead{font-size:13px;line-height:1.7;border:.6pt solid #000;padding:2mm 3mm;margin:2mm 0 3mm}
-.it{padding:1.6mm 0;border-bottom:.4pt dotted #777;break-inside:avoid}
+.it{padding:calc(1.6mm + var(--g,0px) / 2) 0;border-bottom:.4pt dotted #777;break-inside:avoid}
 .top{display:flex;align-items:baseline;gap:4mm}
-.nm{flex:1;font-size:18px;font-weight:700;line-height:1.4}
-.nm small{font-size:13px;font-weight:500;margin-left:2mm}
-.pr{white-space:nowrap;font-size:19px;font-weight:700;text-align:right}
+.nm{flex:1;font-size:calc(18px * var(--k,1));font-weight:700;line-height:1.4}
+.nm small{font-size:calc(13px * var(--k,1));font-weight:500;margin-left:2mm}
+.pr{white-space:nowrap;font-size:calc(19px * var(--k,1));font-weight:700;text-align:right}
 .pr span{margin-left:3mm}
-.pr em{font-style:normal;font-size:12px;font-weight:500;margin-right:1mm}
-.sub{font-size:14px;color:#222;line-height:1.6}
-.desc{font-size:14px;color:#000;line-height:1.7;margin-top:.5mm}
+.pr em{font-style:normal;font-size:calc(12px * var(--k,1));font-weight:500;margin-right:1mm}
+.sub{font-size:calc(14px * var(--k,1));color:#222;line-height:1.6}
+.desc{font-size:calc(14px * var(--k,1));color:#000;line-height:1.7;margin-top:.5mm}
 table.cost{width:100%;border-collapse:collapse;font-size:14px}
 table.cost th,table.cost td{border:.4pt solid #555;padding:1.3mm 1.5mm;text-align:right;white-space:nowrap}
 table.cost th{font-weight:700;text-align:center;background:none}
@@ -1128,7 +1130,7 @@ table.cost td:nth-child(7){font-weight:700}
 <div id="out"></div>
 <script>
 (function(){
-  var title=${JSON.stringify(title)}, today=${JSON.stringify(today)}, isTable=${isTable ? 'true' : 'false'};
+  var title=${JSON.stringify(title)}, today=${JSON.stringify(today)}, isTable=${isTable ? 'true' : 'false'}, fill=${fill ? 'true' : 'false'};
   function page(){
     var p=document.createElement('div');p.className='page';
     p.innerHTML='<div class="head"><b>'+title+'</b><span>洋食だいにんぐなかむら　'+today+'</span></div><div class="inner"></div><div class="foot"><span>表示価格はすべて税込です</span><span class="no"></span></div>';
@@ -1163,6 +1165,29 @@ table.cost td:nth-child(7){font-weight:700}
     });
     var ps=document.querySelectorAll('.page');
     for(var i=0;i<ps.length;i++)ps[i].querySelector('.no').textContent=(i+1)+' / '+ps.length;
+    if(fill)fillPages(Array.prototype.slice.call(ps));
+  }
+  // ページごとに中身が少ないので、下が空かないように紙いっぱいに使う
+  // ①文字を全ページ同じ倍率で大きく（どのページも1枚に収まる範囲で、最大1.5倍）
+  // ②まだ余るページは品目の間を広げる（1品あたり最大9mm） ③それでも余る分は上下にふり分けて真ん中に
+  function fillPages(ps){
+    var MM=96/25.4,root=document.documentElement;
+    function room(p){var i=p.querySelector('.inner'),f=p.querySelector('.foot');return f.getBoundingClientRect().top-4*MM-i.getBoundingClientRect().bottom;}
+    function setK(k){root.style.setProperty('--k',k);}
+    var lo=1,hi=1.5;
+    setK(hi);
+    if(ps.every(function(p){return room(p)>=0;}))lo=hi;
+    else for(var t=0;t<14;t++){var m=(lo+hi)/2;setK(m);if(ps.every(function(p){return room(p)>=0;}))lo=m;else hi=m;}
+    setK(lo);
+    ps.forEach(function(p){
+      var n=p.querySelectorAll('.inner .it').length+p.querySelectorAll('.inner h2:not(:first-child)').length;
+      if(!n)return;
+      var g=Math.max(0,Math.min(9*MM,room(p)/n));
+      p.style.setProperty('--g',g+'px');
+      while(room(p)<0&&g>0){g=Math.max(0,g-1);p.style.setProperty('--g',g+'px');}
+      var left=room(p);
+      if(left>2*MM)p.querySelector('.inner').style.paddingTop=(left/2)+'px';
+    });
   }
   (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){setTimeout(run,50);});
 })();
